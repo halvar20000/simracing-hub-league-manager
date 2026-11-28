@@ -1,6 +1,6 @@
 "use server";
 
-import { normTeamName, pickClsTeam } from "@/lib/team-match";
+import { normTeamName, pickClsTeam, reserveNamedTeams } from "@/lib/team-match";
 import { teamIdsOf, isInTeam, classInTeam } from "@/lib/team-members";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -450,15 +450,34 @@ export async function importIracingJson(
     if (session.teams.length === 0) continue;
     const driverByCustId = new Map(session.drivers.map((d) => [d.custId, d]));
     const usedTeams = new Set<string>();
-    for (const t of session.teams) {
+    // Pass 1: cars that name their team (team name or a learned iRacing team
+    // id) reserve it, so a crew vote of an EARLIER car in the file can no
+    // longer take it. IEC Road Atlanta 2026-11-28: two Alemannia drivers swapped
+    // cars; the P217 crew voted "Yellow" first and the Porsche, whose iRacing id
+    // pointed at Yellow, was pushed onto the P217 team — both cars auto-DQ'd.
+    const idTeamByIndex = await Promise.all(
+      session.teams.map((t) =>
+        prisma.team.findFirst({
+          where: { seasonId, iracingTeamId: t.iracingTeamId },
+          select: { id: true },
+        })
+      )
+    );
+    const reservedBy = reserveNamedTeams(
+      session.teams.map((t, i) => ({
+        displayName: t.displayName,
+        teamIdByIracingId: idTeamByIndex[i]?.id ?? null,
+      })),
+      teamIdByNormName
+    );
+    for (const [ti, t] of session.teams.entries()) {
       const regs = t.driverCustIds
         .map((c) => memberMap.get(c))
         .filter((r): r is NonNullable<typeof r> => !!r);
 
-      const byIracingId = await prisma.team.findFirst({
-        where: { seasonId, iracingTeamId: t.iracingTeamId },
-        select: { id: true },
-      });
+      const byIracingId = idTeamByIndex[ti];
+      const blocked = new Set(usedTeams);
+      for (const [teamId, owner] of reservedBy) if (owner !== ti) blocked.add(teamId);
       const match = pickClsTeam({
         displayName: t.displayName,
         teamIdByIracingId: byIracingId?.id ?? null,
@@ -473,7 +492,7 @@ export async function importIracingJson(
               laps: x.d?.lapsComplete ?? 0,
             }))
           ),
-        used: usedTeams,
+        used: blocked,
       });
       const clsTeamId: string | null = match?.teamId ?? null;
       if (match && match.via !== "iracing-id") {

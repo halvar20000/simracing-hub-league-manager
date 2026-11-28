@@ -68,3 +68,25 @@ export function pickClsTeam(input: {
 
   return candidates.find((c) => !input.used.has(c.teamId)) ?? null;
 }
+
+/**
+ * Pass 1 of the import: which car "owns" a CLS team by strong evidence (name,
+ * else learned iRacing id)? Returns teamId → index of the owning car. A team
+ * claimed by two cars is reserved for neither (pickClsTeam's `used` set then
+ * settles it in file order, as before).
+ */
+export function reserveNamedTeams(
+  cars: { displayName: string; teamIdByIracingId: string | null }[],
+  teamIdByNormName: Map<string, string>
+): Map<string, number> {
+  const claims = new Map<string, number[]>();
+  cars.forEach((c, i) => {
+    const teamId =
+      teamIdByNormName.get(normTeamName(c.displayName)) ?? c.teamIdByIracingId;
+    if (!teamId) return;
+    claims.set(teamId, [...(claims.get(teamId) ?? []), i]);
+  });
+  const out = new Map<string, number>();
+  for (const [teamId, owners] of claims) if (owners.length === 1) out.set(teamId, owners[0]);
+  return out;
+}

@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.76.2",
+    date: "2026-11-28",
+    changes: [
+      "Team result import (IEC): a car whose iRacing team name or known team id points at a CLS team now keeps that team, even when an earlier car's drivers are registered there. Fixes two cars disqualified for the wrong car after drivers swapped cars between their teams.",
+    ],
+  },
+  {
     version: "2.76.1",
     date: "2026-11-28",
     changes: [
