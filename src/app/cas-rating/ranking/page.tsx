@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { pageMetadata } from "@/lib/og";
-import { getCasRatingCached } from "@/lib/cas-rating-data";
+import { getCasRatingCached, crDisplayName } from "@/lib/cas-rating-data";
 import { CR_START, round1 } from "@/lib/cas-rating";
 import { fmtCr } from "@/components/CasRatingCard";
 import CrLangSwitch from "@/components/CrLangSwitch";
@@ -50,7 +50,7 @@ export default async function CasRatingRankingPage({
   const people = new Map(
     drivers.map((u) => [
       u.id,
-      { name: u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || "?", image: u.image },
+      { name: crDisplayName(u), image: u.image },
     ])
   );
   const missing = [...engine.userIds].filter((id) => !people.has(id));
@@ -61,7 +61,7 @@ export default async function CasRatingRankingPage({
     });
     for (const u of extra)
       people.set(u.id, {
-        name: u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || "?",
+        name: crDisplayName(u),
         image: u.image,
       });
   }

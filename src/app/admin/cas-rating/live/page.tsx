@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 import { SubmitWithSpinner } from "@/components/SubmitWithSpinner";
-import { loadCasRating, CR_OPEN_LEAGUE_SLUGS } from "@/lib/cas-rating-data";
+import { loadCasRating, CR_OPEN_LEAGUE_SLUGS, crDisplayName } from "@/lib/cas-rating-data";
 import { round1, CR_WINDOW, type CrRating } from "@/lib/cas-rating";
 import { PERSON_STREAMERS } from "@/lib/stream-calendar";
 import { saveCasRatingConfigAction } from "@/lib/actions/cas-rating";
@@ -53,7 +53,7 @@ export default async function CasRatingLivePage({
   const delta = sp.driver ? engine.deltaSinceLastRace(sp.driver, now) : null;
   const configured = Object.keys(config.leagues).length > 0;
   const userName = (u: { name: string | null; firstName: string | null; lastName: string | null }) =>
-    u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || "?";
+    crDisplayName(u);
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 text-sm text-zinc-300">

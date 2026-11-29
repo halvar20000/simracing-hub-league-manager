@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.76.4",
+    date: "2026-11-29",
+    changes: [
+      "CAS Rating: the ranking and rating pages now show drivers by their real name (as on the standings) instead of their Discord name; the Discord name is only used when no real name is on file.",
+    ],
+  },
+  {
     version: "2.76.3",
     date: "2026-11-29",
     changes: [

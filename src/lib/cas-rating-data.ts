@@ -317,7 +317,7 @@ export async function loadCasRatingInput(
   for (const r of registrations) {
     const season = seasonById.get(r.seasonId)!;
     const u = r.user;
-    names.set(r.userId, u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || "?");
+    names.set(r.userId, crDisplayName(u));
     if (CR_OPEN_LEAGUE_SLUGS.has(season.league.slug)) continue;
     if (r.status === "APPROVED" && r.waitlistedAt) continue; // not on the grid
     const withdrawn =
@@ -376,7 +376,7 @@ export async function loadCasRatingInput(
       where: { id: { in: missing } },
       select: { id: true, name: true, firstName: true, lastName: true },
     });
-    for (const u of users) names.set(u.id, u.name || [u.firstName, u.lastName].filter(Boolean).join(" ") || "?");
+    for (const u of users) names.set(u.id, crDisplayName(u));
   }
 
   return {
@@ -446,4 +446,9 @@ export function getCasRatingCached(prisma: PrismaClient) {
 
 export function clearCasRatingCache(): void {
   crCache = null;
+}
+
+/** Real name first (as on the standings), the Discord name only as fallback. */
+export function crDisplayName(u: { name: string | null; firstName: string | null; lastName: string | null }): string {
+  return [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || u.name || "?";
 }
