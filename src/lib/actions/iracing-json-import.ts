@@ -442,6 +442,22 @@ export async function importIracingJson(
     const best = [...votes.entries()].sort((a, b) => b[1].n - a[1].n)[0];
     if (best) teamCarById.set(st.id, { iracingId: best[0], name: best[1].name });
   }
+  // The team's registered class = majority class of its OWN entered drivers
+  // (home or extra membership, managers excluded). Used when nobody in this
+  // race's crew is entered with the team — IEC Road Atlanta 2026-11-28: two
+  // Alemannia drivers swapped cars, and each car took the class of the guest
+  // who drove it (P217 listed under Porsche Cup and vice versa).
+  const teamClassById = new Map<string, string>();
+  for (const st of seasonTeams) {
+    const votes = new Map<string, number>();
+    for (const reg of registrations) {
+      if (reg.isTeamManager || !isInTeam(reg, st.id)) continue;
+      const c = classInTeam(reg, st.id);
+      if (c) votes.set(c, (votes.get(c) ?? 0) + 1);
+    }
+    const best = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (best) teamClassById.set(st.id, best[0]);
+  }
   const teamIdByNormName = new Map(
     seasonTeams.map((st) => [normTeamName(st.name), st.id])
   );
@@ -535,12 +551,14 @@ export async function importIracingJson(
       // names ("GT3 2025", "Dallara P217", "Porsche 992.2") do not match the
       // CLS shortCodes (GT3, LMP2, PCUP).
       // A driver's class FOR THIS TEAM (extra teams carry their own class);
-      // crew members actually entered with the team win over guests.
+      // crew members actually entered with the team win over guests; an
+      // all-guest crew takes the team's registered class, not their own.
       const teamCarClassId =
         regs
           .filter((r) => isInTeam(r, clsTeamId))
           .map((r) => classInTeam(r, clsTeamId))
           .find((c) => c != null) ??
+        teamClassById.get(clsTeamId) ??
         regs.find((r) => r.carClassId)?.carClassId ??
         null;
       const teamCarId = await resolveCarId(

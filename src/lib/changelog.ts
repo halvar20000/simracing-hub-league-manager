@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.76.3",
+    date: "2026-11-29",
+    changes: [
+      "Team result import (IEC): when a car is driven only by drivers registered with another team, it now gets its own team's car class instead of theirs. IEC Road Atlanta: Alemannia Aachen eSport (LMP2) and Alemannia Aachen Yellow (Porsche Cup) were listed in each other's class and have been corrected.",
+    ],
+  },
+  {
     version: "2.76.2",
     date: "2026-11-28",
     changes: [
