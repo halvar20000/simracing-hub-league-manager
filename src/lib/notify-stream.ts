@@ -4,7 +4,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { postBotMessage, editBotMessage } from "@/lib/discord-bot";
+import { postBotMessage, editBotMessage, type MessagePayload } from "@/lib/discord-bot";
 import { buildStreamEmbed } from "@/lib/discord-stream-embed";
 import { resolveLogoUrl } from "@/lib/discord-rsvp-embed";
 import { resolveStreamTwitchUrl } from "@/lib/stream-twitch-url";
@@ -74,6 +74,7 @@ export async function postStreamAnnouncement(
     embedColor: round.season.league.discordEmbedColor,
   });
 
+  withDriverRoleMention(payload, round.season.league.discordRsvpRoleId);
   const posted = await postBotMessage(channelId, payload);
   if (!posted.ok) {
     return {
@@ -152,6 +153,8 @@ export async function refreshStreamAnnouncement(
     embedColor: round.season.league.discordEmbedColor,
   });
 
+  // Keep the @role line on an edit (Discord does not ping again on edits).
+  withDriverRoleMention(payload, round.season.league.discordRsvpRoleId);
   const edited = await editBotMessage(
     a.discordChannelId,
     a.discordMessageId,
@@ -166,4 +169,15 @@ export async function refreshStreamAnnouncement(
     };
   }
   return { ok: true };
+}
+
+/**
+ * @-mention the league's driver role (League.discordRsvpRoleId, e.g.
+ * @WCT-Driver) above the embed — the same role the RSVP post pings.
+ * Only that one role may ping (allowed_mentions), never @everyone.
+ */
+function withDriverRoleMention(payload: MessagePayload, roleId: string | null): void {
+  if (!roleId) return;
+  payload.content = `<@&${roleId}>${payload.content ? `\n${payload.content}` : ""}`;
+  payload.allowed_mentions = { ...(payload.allowed_mentions ?? {}), roles: [roleId] };
 }

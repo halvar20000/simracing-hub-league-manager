@@ -183,7 +183,7 @@ export default async function EditLeaguePage({
             </label>
             <label className="block flex-1 min-w-[12rem]">
               <span className="mb-1 block text-xs text-zinc-400">
-                RSVP role ID — @-mention on initial post (optional)
+                Driver role ID (e.g. @WCT-Driver) — @-mentioned on the RSVP post and the stream announcement (optional)
               </span>
               <input
                 name="discordRsvpRoleId"

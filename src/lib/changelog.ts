@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.77.0",
+    date: "2026-12-01",
+    changes: [
+      "Discord stream announcements now @-mention the league's driver role (e.g. @WCT-Driver, @SFL-Driver), the same role the RSVP post pings. Set per league on the league edit page (field renamed to \"Driver role ID\").",
+    ],
+  },
+  {
     version: "2.76.4",
     date: "2026-11-29",
     changes: [
