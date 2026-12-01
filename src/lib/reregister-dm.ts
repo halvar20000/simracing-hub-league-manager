@@ -135,13 +135,15 @@ export async function buildReregPlans(leagueId: string, config: ReregConfig): Pr
   });
   if (!league) return [];
   const seasons = await prisma.season.findMany({
-    where: { leagueId, isArchived: false, NOT: { id: { startsWith: IRLM_ARCHIVE_PREFIX } } },
-    select: { id: true, name: true, year: true, status: true, createdAt: true, teamRegistration: true },
+    // Archived seasons stay in: a finished season is usually archived, and its
+    // drivers are exactly the ones to ask back. Only the OPEN season must not be.
+    where: { leagueId, NOT: { id: { startsWith: IRLM_ARCHIVE_PREFIX } } },
+    select: { id: true, name: true, year: true, status: true, createdAt: true, teamRegistration: true, isArchived: true },
     orderBy: { createdAt: "desc" },
   });
   const plans: ReregPlan[] = [];
   for (const season of seasons) {
-    if (season.status !== "OPEN_REGISTRATION" || season.teamRegistration) continue;
+    if (season.status !== "OPEN_REGISTRATION" || season.teamRegistration || season.isArchived) continue;
     const sources = seasons
       .filter(
         (s) =>

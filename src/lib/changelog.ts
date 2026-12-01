@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.78.1",
+    date: "2026-12-01",
+    changes: [
+      "Re-registration DMs: drivers of the previous season are now included even when that season is already archived.",
+    ],
+  },
+  {
     version: "2.78.0",
     date: "2026-12-01",
     changes: [
