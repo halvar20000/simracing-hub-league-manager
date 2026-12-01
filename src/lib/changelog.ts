@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.78.0",
+    date: "2026-12-01",
+    changes: [
+      "Re-registration DMs: while a season is open for registration, drivers of the league's running and previous season who have not signed up yet can get one personal Discord message with the registration link, plus one optional reminder before the first race. Off by default; admins switch it on per league, edit the text, send themselves a test and see who got what under Admin → League → Re-registration DMs.",
+    ],
+  },
+  {
     version: "2.77.1",
     date: "2026-12-01",
     changes: [

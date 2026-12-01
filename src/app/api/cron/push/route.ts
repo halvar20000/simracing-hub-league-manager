@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runPushSweep } from "@/lib/push-sweep";
 import { sendInvitationReminders } from "@/lib/iracing-invite-notice";
+import { sendReregisterDms } from "@/lib/reregister-dm";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,10 +18,12 @@ export async function GET(req: NextRequest) {
   // Runs here rather than on its own endpoint: same 10-minute schedule, on both
   // the host crontab and the GitHub backup.
   const inviteReminders = await sendInvitationReminders(now);
+  const reregisterDms = await sendReregisterDms(now);
   return NextResponse.json({
     ok: true,
     now: now.toISOString(),
     dispatched,
     inviteReminders,
+    reregisterDms,
   });
 }

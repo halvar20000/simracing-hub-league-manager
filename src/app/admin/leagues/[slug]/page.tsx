@@ -46,12 +46,20 @@ export default async function AdminLeagueDetail({
             )}
             <h1 className="text-2xl font-bold">{league.name}</h1>
           </div>
-          <Link
-            href={`/admin/leagues/${league.slug}/edit`}
-            className="text-sm text-orange-400 hover:underline"
-          >
-            Edit league
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href={`/admin/leagues/${league.slug}/reregister`}
+              className="text-sm text-orange-400 hover:underline"
+            >
+              Re-registration DMs
+            </Link>
+            <Link
+              href={`/admin/leagues/${league.slug}/edit`}
+              className="text-sm text-orange-400 hover:underline"
+            >
+              Edit league
+            </Link>
+          </div>
         </div>
         {league.description && (
           <p className="mt-2 text-sm text-zinc-400">{league.description}</p>
