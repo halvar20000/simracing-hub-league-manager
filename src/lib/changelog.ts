@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.77.1",
+    date: "2026-12-01",
+    changes: [
+      "Season page: registrations still waiting for approval are now listed in the roster too, marked \"Pending\" below the approved drivers, so everyone can see who has signed up. Approval and iRacing invitations work as before.",
+    ],
+  },
+  {
     version: "2.77.0",
     date: "2026-12-01",
     changes: [

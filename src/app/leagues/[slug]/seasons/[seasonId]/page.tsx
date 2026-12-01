@@ -90,6 +90,14 @@ export default async function PublicSeasonDetail({
   const confirmedRegs = season.registrations.filter(
     (r) => r.waitlistedAt == null
   );
+  // PENDING registrations (not yet approved, so not invited to iRacing yet)
+  // are listed below the approved grid, marked "Pending" — a full-looking
+  // list helps registration along (Andreas, 2026-12). Approval is unchanged.
+  const pendingRegs = await prisma.registration.findMany({
+    where: { seasonId, status: "PENDING", waitlistedAt: null, isTeamManager: false },
+    include: { user: true, team: true, carClass: true },
+    orderBy: { createdAt: "asc" },
+  });
   const waitlistRegs = season.registrations
     .filter((r) => r.waitlistedAt != null)
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
@@ -595,9 +603,10 @@ export default async function PublicSeasonDetail({
       <section>
         <h2 className="mb-1.5 font-display text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
           Roster ({confirmedRegs.filter((r) => r.retiredAt == null).length} approved
+          {pendingRegs.length > 0 ? ` · ${pendingRegs.length} pending` : ""}
           {season.maxDrivers != null ? ` / ${season.maxDrivers}` : ""})
         </h2>
-        {confirmedRegs.length === 0 ? (
+        {confirmedRegs.length === 0 && pendingRegs.length === 0 ? (
           <EmptyState
             icon={<UsersIcon />}
             title="No approved drivers yet"
@@ -646,6 +655,29 @@ export default async function PublicSeasonDetail({
                       <td className="px-3 py-2 text-zinc-400">
                         <ProAmBadge cls={r.proAmClass} />
                       </td>
+                    )}
+                  </tr>
+                ))}
+                {pendingRegs.map((r) => (
+                  <tr key={r.id} className="border-t border-zinc-800">
+                    <td className="px-3 py-2 font-display text-zinc-600">—</td>
+                    <td className="px-3 py-2 font-medium text-zinc-300">
+                      <CountryFlag code={r.user.countryCode} />
+                      {r.user.firstName} {r.user.lastName}
+                      <span className="ml-2 rounded bg-amber-900/40 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-200">
+                        Pending
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-zinc-500">
+                      {r.team?.name ?? "—"}
+                    </td>
+                    {season.isMulticlass && !season.proAmEnabled && (
+                      <td className="px-3 py-2 text-zinc-500">
+                        {r.carClass?.name ?? "—"}
+                      </td>
+                    )}
+                    {season.proAmEnabled && (
+                      <td className="px-3 py-2 text-zinc-500">—</td>
                     )}
                   </tr>
                 ))}
