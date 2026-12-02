@@ -131,11 +131,11 @@ export default async function AdminRoundStreamPage({
 
         <label className="block">
           <span className="mb-1 block text-sm text-zinc-300">
-            Post at — the LATEST moment the announcement is sent to Discord (your local time)
+            Post at — when the announcement is sent to Discord (your local time), unless a CAS stream comes first
           </span>
           <span className="mb-1 block text-xs text-zinc-400">
             {prevStream && (!a || prevStream.start > a.createdAt)
-              ? `Goes out automatically right after the previous CAS stream has ended: ${prevStream.leagueName} R${prevStream.roundNumber} ${prevStream.track}, ${prevStream.start.toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} (Twitch offline, at the latest ${prevStream.latest.toLocaleString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" })}).`
+              ? `Goes out automatically right after the previous CAS stream has ended: ${prevStream.leagueName} R${prevStream.roundNumber} ${prevStream.track}, ${prevStream.start.toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} (Twitch offline, at the latest ${prevStream.latest.toLocaleString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" })}). The Post-at time is not used then.`
               : "No CAS stream between saving and this race - it goes out at this time."}
           </span>
           <input

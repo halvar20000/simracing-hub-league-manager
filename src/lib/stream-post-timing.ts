@@ -8,8 +8,12 @@
  *             (STREAMER_CHANNELS) is live on Twitch,
  *   or        now >= previous start + its MAX_RUN (Twitch unreachable / a
  *             streamer stays live with something else),
- *   or        now >= the announcement's own "Post at" (scheduledAt) - the
- *             latest moment, as before.
+ *   The previous stream's start is its announcement's streamAt (when the
+ *   stream really goes live), else the round start - a WCT round "starts" at
+ *   18:00 but the stream at 19:00, and "nobody live at 18:50" is not "over".
+ *   While such a previous stream exists, the announcement's own "Post at"
+ *   (scheduledAt) is IGNORED (v2.78.2): an early Post-at let the PCC poster
+ *   jump ahead of the CC stream in between (2026-12-01).
  *   No previous round, or one that had already started when the announcement
  *   was saved = only scheduledAt (so turning this on never fires a burst of
  *   older announcements, and a late upload keeps its own time).
@@ -60,12 +64,13 @@ export async function previousStream(
       roundNumber: true,
       track: true,
       startsAt: true,
+      streamAnnouncement: { select: { streamAt: true } },
       season: { select: { league: { select: { slug: true, name: true } } } },
     },
   });
   if (!r.length) return null;
   const p = r[0];
-  const start = instant(p.startsAt);
+  const start = instant(p.streamAnnouncement?.streamAt ?? p.startsAt);
   const slug = p.season.league.slug;
   return {
     roundId: p.id,
@@ -89,10 +94,12 @@ export async function postDecision(
   liveNow: () => Promise<string[] | null>,
   now: Date = new Date()
 ): Promise<PostDecision> {
-  if (now >= a.scheduledAt) return { due: true, why: "post-at time reached" };
   const prev = await previousStream(a.round.startsAt, a.round.id);
-  if (!prev || prev.start <= a.createdAt)
+  if (!prev || prev.start <= a.createdAt) {
+    if (now >= a.scheduledAt) return { due: true, why: "post-at time reached" };
     return { due: false, why: "waiting for post-at (no previous stream after saving)" };
+  }
+  // A previous stream lies ahead of this one: it always waits for that.
   if (now.getTime() < prev.start.getTime() + MIN_RUN_MS)
     return { due: false, why: `previous stream ${prev.leagueSlug} R${prev.roundNumber} not over yet` };
   if (now >= prev.latest) return { due: true, why: "previous stream over (time limit)" };

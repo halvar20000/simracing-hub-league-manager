@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.78.2",
+    date: "2026-12-02",
+    changes: [
+      "Stream announcements: the next announcement now always waits until the previous CAS stream is over — counted from the time that stream goes live, not from the race start — and an earlier \"Post at\" time no longer lets it jump ahead of a stream in between.",
+    ],
+  },
+  {
     version: "2.78.1",
     date: "2026-12-01",
     changes: [
