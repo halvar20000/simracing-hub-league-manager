@@ -62,11 +62,8 @@ const SPECIAL_CASES: [string, string, string][] = [
   ["Offizieller CAS-Stream (Stream-Kalender)", "–", "zählt wie ein gefahrenes Rennen"],
   ["Ersatzfahrer in einer fremden Liga", "zählt wie jedes Rennen", "zählt wie jedes Rennen"],
   ["Fun League", "zählt wie jedes Rennen", "zählt wie jedes Rennen"],
-  [
-    "Pre-Race- und sonstige Einzel-Events (z. B. Adventsrennen)",
-    "zählt nicht",
-    "zählt nicht",
-  ],
+  ["Special Events (z. B. Advents Cup)", "zählt wie jedes Rennen", "zählt wie jedes Rennen"],
+  ["Pre-Race-Events ohne Wertung", "zählt nicht", "zählt nicht"],
 ];
 
 export function H2({ children }: { children: React.ReactNode }) {
@@ -168,11 +165,15 @@ export function RegulationDe() {
       <H2>2. Geltungsbereich</H2>
       <p>
         Das CAS Rating gilt für alle Ligen der CAS Community: GT3 WCT, IEC, Combined Cup,
-        SFL Cup, Porsche Community Cup und Fun League. Jeder Fahrer hat{" "}
+        SFL Cup, Porsche Community Cup, Fun League und die{" "}
+        <b className="text-zinc-100">Special Events</b> (Einzel-Events und kurze Cups wie der
+        Advents Cup). Jeder Fahrer hat{" "}
         <b className="text-zinc-100">ein</b> Rating für alle Ligen zusammen.
         <b className="text-zinc-100"> Gezählt wird nur, was im CLS erfasst ist</b>: Rennen,
-        deren Ergebnis im CLS veröffentlicht ist. Pre-Race- und sonstige Einzel-Events (z. B.
-        das Adventsrennen) zählen nicht.
+        deren Ergebnis im CLS veröffentlicht ist. Special Events wie der Advents Cup haben
+        keine Anmeldung und keine Punkte: Ihr Ergebnis wird im CLS hochgeladen, jeder
+        Teilnehmer wird dabei automatisch erfasst, und das Rennen zählt wie jedes andere für
+        Leistung und Teilnahme. Pre-Race-Events ohne Wertung zählen nicht.
       </p>
       <p>
         Gezählt wird in allen Ligen <b className="text-zinc-100">jedes Rennen ab dem
@@ -232,7 +233,7 @@ export function RegulationDe() {
       <H3>3.3 Teilnahme</H3>
       <p>
         <b className="text-zinc-100">Jedes gefahrene Rennen zählt</b> – in jeder Liga, auch
-        in der Fun League und als Ersatzfahrer. Jeder startet bei 50 %, und jedes Rennen
+        in der Fun League, bei Special Events wie dem Advents Cup und als Ersatzfahrer. Jeder startet bei 50 %, und jedes Rennen
         schließt einen Teil der Lücke zu 100 %: Die ersten Rennen bringen am meisten, jedes
         weitere etwas weniger. <b className="text-zinc-100">Nach 20 Rennen sind es 90 %</b>,
         eine Obergrenze gibt es nicht. So bleibt sichtbar, wer über lange Zeit dabei ist.
@@ -401,7 +402,8 @@ export function RegulationDe() {
         <b className="text-zinc-100">CAS-Leitung entschieden, das CAS Rating ab sofort in
         allen Ligen einzuführen</b>: Seit dem <b className="text-zinc-100">26.11.2026</b>{" "}
         zählt jedes Rennen in GT3 WCT, IEC, Combined Cup, SFL Cup, Porsche Community Cup und
-        Fun League für Leistung und Teilnahme – auch in Saisons, die bereits laufen. Das
+        Fun League für Leistung und Teilnahme (seit dem 03.12.2026 auch die Special Events,
+        beginnend mit dem Advents Cup ab seinem ersten Rennen am 29.11.2026) – auch in Saisons, die bereits laufen. Das
         erste Rennen danach ist das IEC-Rennen am 28.11.2026. Rennen vor dem 26.11.2026 (außer
         dem SFL-Auftakt am 25.11.) zählen nicht.
       </p>

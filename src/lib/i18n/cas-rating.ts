@@ -46,7 +46,7 @@ const en = {
   attSummary: (driven: number, streamed: number, counted: number, pct: string) =>
     `${driven} race${driven === 1 ? "" : "s"} driven${streamed ? `, ${streamed} streamed on the official CAS stream` : ""}: ${counted} race${counted === 1 ? "" : "s"} counted = ${pct} %.`,
   attRule:
-    "Every race you drive counts, in any league (Fun League and fill-in drives too), and each one adds a little less than the one before: 50 % at the start, 78 % after 10, 90 % after 20, 98 % after 40. A race you miss changes nothing — with or without declining.",
+    "Every race you drive counts, in any league (Fun League, Special Events like the Advents Cup and fill-in drives too), and each one adds a little less than the one before: 50 % at the start, 78 % after 10, 90 % after 20, 98 % after 40. A race you miss changes nothing — with or without declining.",
   history: "History",
   historyIntro: (w: number) => `Every race that counted for your rating. Greyed out: older than your last ${w}.`,
   noCountedRaceShort: "No counted race yet.",
@@ -115,7 +115,7 @@ const de: CrDict = {
   attSummary: (driven, streamed, counted, pct) =>
     `${driven} Rennen gefahren${streamed ? `, ${streamed} im offiziellen CAS-Stream übertragen` : ""}: ${counted} Rennen gezählt = ${pct} %.`,
   attRule:
-    "Jedes Rennen, das du fährst, zählt – in jeder Liga (auch Fun League und als Ersatzfahrer) –, und jedes bringt etwas weniger als das vorige: 50 % am Start, 78 % nach 10, 90 % nach 20, 98 % nach 40 Rennen. Ein verpasstes Rennen ändert nichts, egal ob mit oder ohne Abmeldung.",
+    "Jedes Rennen, das du fährst, zählt – in jeder Liga (auch Fun League, Special Events wie der Advents Cup und als Ersatzfahrer) –, und jedes bringt etwas weniger als das vorige: 50 % am Start, 78 % nach 10, 90 % nach 20, 98 % nach 40 Rennen. Ein verpasstes Rennen ändert nichts, egal ob mit oder ohne Abmeldung.",
   history: "Historie",
   historyIntro: (w) => `Jedes Rennen, das für dein Rating gezählt hat. Ausgegraut: älter als deine letzten ${w}.`,
   noCountedRaceShort: "Noch kein gewertetes Rennen.",

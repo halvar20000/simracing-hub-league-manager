@@ -25,7 +25,8 @@ const SPECIAL_CASES_EN: [string, string, string][] = [
   ["Official CAS stream (stream calendar)", "–", "counts like a race driven"],
   ["Fill-in driver in another league", "counts like any race", "counts like any race"],
   ["Fun League", "counts like any race", "counts like any race"],
-  ["Pre-race and other one-off events (e.g. the Advent race)", "does not count", "does not count"],
+  ["Special Events (e.g. the Advents Cup)", "counts like any race", "counts like any race"],
+  ["Pre-race events without scoring", "does not count", "does not count"],
 ];
 
 const b = "text-zinc-100";
@@ -77,9 +78,13 @@ export function RegulationEn() {
       <H2>2. Scope</H2>
       <p>
         The CAS Rating covers all leagues of the CAS Community: GT3 WCT, IEC, Combined Cup, SFL Cup,
-        Porsche Community Cup and Fun League. Every driver has <b className={b}>one</b> rating for all
+        Porsche Community Cup, Fun League and the <b className={b}>Special Events</b> (one-off events
+        and short cups like the Advents Cup). Every driver has <b className={b}>one</b> rating for all
         leagues together. <b className={b}>Only what is recorded in CLS counts</b>: races whose result
-        is published in CLS. Pre-race and other one-off events (e.g. the Advent race) do not count.
+        is published in CLS. Special Events like the Advents Cup have no registration and no points:
+        their result is uploaded to CLS, every participant is recorded automatically, and the race
+        counts like any other for performance and attendance. Pre-race events without scoring do not
+        count.
       </p>
       <p>
         In every league <b className={b}>every race from 26 November 2026</b> counts – also in seasons
@@ -134,8 +139,8 @@ export function RegulationEn() {
 
       <H3>3.3 Attendance</H3>
       <p>
-        <b className={b}>Every race you drive counts</b> – in any league, the Fun League and fill-in
-        drives included. Everybody starts at 50 %, and every race closes part of the gap to 100 %:
+        <b className={b}>Every race you drive counts</b> – in any league, the Fun League, Special Events
+        like the Advents Cup and fill-in drives included. Everybody starts at 50 %, and every race closes part of the gap to 100 %:
         the first races are worth the most, each further one a little less.{" "}
         <b className={b}>After 20 races it is 90 %</b>; there is no cap. That way it stays visible
         who has been racing with us for a long time.
@@ -299,7 +304,9 @@ export function RegulationEn() {
         Because the calculation worked reliably at the start, the{" "}
         <b className={b}>CAS leadership decided to introduce the CAS Rating in all leagues right
         away</b>: since <b className={b}>26 November 2026</b> every race in GT3 WCT, IEC, Combined
-        Cup, SFL Cup, Porsche Community Cup and Fun League counts for performance and attendance –
+        Cup, SFL Cup, Porsche Community Cup and Fun League counts for performance and attendance (since
+        3 December 2026 the Special Events too, starting with the Advents Cup from its first race on
+        29 November 2026) –
         also in seasons that are already running. The first race after that is the IEC race on
         28 November 2026. Races before 26 November 2026 (apart from the SFL opener on 25 November)
         do not count.

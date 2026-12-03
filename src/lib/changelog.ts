@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.1",
+    date: "2026-12-03",
+    changes: [
+      "CAS Rating regulation (DE + EN): Special Events like the Advents Cup now count like any race for performance and attendance.",
+    ],
+  },
+  {
     version: "2.79.0",
     date: "2026-12-03",
     changes: [
