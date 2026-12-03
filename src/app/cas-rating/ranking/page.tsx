@@ -75,6 +75,8 @@ export default async function CasRatingRankingPage({
       performance: r.performance,
       attendance: r.attendance,
       races: r.raceCount,
+      // Anything that moved CR: a race driven or streamed, or a deduction.
+      rated: r.attendanceRaces > 0 || r.raceCount > 0 || r.adjustments.length > 0 || round1(r.rating) !== CR_START,
       delta: r.raceCount > 0 ? engine.deltaSinceLastRace(id, now) : null,
     };
   });
@@ -84,13 +86,17 @@ export default async function CasRatingRankingPage({
       b.races - a.races ||
       a.name.replace(/\[[^\]]*\]\s*/g, "").localeCompare(b.name.replace(/\[[^\]]*\]\s*/g, ""), "de")
   );
+  // Drivers nothing has counted for yet are listed apart ("No rating yet"),
+  // so inactive drivers do not fill the table at 50.0 (Thomas, 2026-12-03).
+  const ratedRows = rows.filter((r) => r.rated);
+  const unrated = rows.filter((r) => !r.rated);
   // Equal CR = equal place (1, 2, 2, 4 …).
   let place = 0;
-  const ranked = rows.map((r, i) => {
-    if (i === 0 || r.rating !== rows[i - 1].rating) place = i + 1;
+  const ranked = ratedRows.map((r, i) => {
+    if (i === 0 || r.rating !== ratedRows[i - 1].rating) place = i + 1;
     return { ...r, place };
   });
-  const allAtStart = rows.every((r) => r.races === 0 && r.rating === CR_START);
+  const allAtStart = ranked.length === 0;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 text-sm text-zinc-300">
@@ -182,6 +188,26 @@ export default async function CasRatingRankingPage({
       <p className="text-xs text-zinc-500">
         {t.rankFooter(ranked.length)} {t.updated}
       </p>
+
+      {unrated.length > 0 && (
+        <section className="space-y-2 border-t border-zinc-800 pt-6">
+          <h2 className="text-lg font-semibold text-zinc-100">{t.rankUnratedTitle}</h2>
+          <p className="text-xs text-zinc-500">{t.rankUnratedText(unrated.length)}</p>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {unrated.map((r) => (
+              <li key={r.id} className="flex items-center gap-2">
+                {r.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.image} alt="" className="h-5 w-5 shrink-0 rounded-full object-cover" />
+                ) : (
+                  <span className="h-5 w-5 shrink-0 rounded-full bg-zinc-800" />
+                )}
+                <span className={r.id === me ? "font-semibold text-[#ff6b35]" : "text-zinc-400"}>{r.name}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

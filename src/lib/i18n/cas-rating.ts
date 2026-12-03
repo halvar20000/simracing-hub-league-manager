@@ -72,7 +72,10 @@ const en = {
   colLastRace: "Last race",
   you: "you",
   rankFooter: (n: number) =>
-    `${n} drivers: everyone who has been registered in a CAS league. Equal CR = equal place.`,
+    `${n} drivers with a rating. Equal CR = equal place.`,
+  rankUnratedTitle: "No rating yet",
+  rankUnratedText: (n: number) =>
+    `${n} drivers registered in a CAS league who have not driven (or streamed) a counted race yet. They start at 50.0 and join the ranking with their first race.`,
 };
 
 export type CrDict = typeof en;
@@ -137,7 +140,10 @@ const de: CrDict = {
   colLastRace: "Letztes Rennen",
   you: "du",
   rankFooter: (n) =>
-    `${n} Fahrer: alle, die in einer CAS-Liga angemeldet waren. Gleiches CR = gleicher Platz.`,
+    `${n} Fahrer mit Wertung. Gleiches CR = gleicher Platz.`,
+  rankUnratedTitle: "Noch keine Wertung",
+  rankUnratedText: (n) =>
+    `${n} Fahrer, die in einer CAS-Liga angemeldet waren, aber noch kein gewertetes Rennen gefahren (oder gestreamt) haben. Sie starten bei 50,0 und kommen mit ihrem ersten Rennen in die Rangliste.`,
 };
 
 export const CR_DICTS: Record<CrLang, CrDict> = { en, de };

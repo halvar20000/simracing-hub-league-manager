@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.78.3",
+    date: "2026-12-03",
+    changes: [
+      "CAS Rating ranking: the table now lists only drivers who already have a rating (a race driven or streamed). Registered drivers still at 50.0 without a counted race are listed below under \"No rating yet\".",
+    ],
+  },
+  {
     version: "2.78.2",
     date: "2026-12-02",
     changes: [
