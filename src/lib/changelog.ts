@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.0",
+    date: "2026-12-03",
+    changes: [
+      "New league \"CAS Special Events\" for one-off cups, starting with the Advents Cup 2026 (4 races). No points, no standings and no registration: the admins upload the iRacing result and every driver in it is registered automatically, so the race counts for the CAS Rating.",
+    ],
+  },
+  {
     version: "2.78.3",
     date: "2026-12-03",
     changes: [

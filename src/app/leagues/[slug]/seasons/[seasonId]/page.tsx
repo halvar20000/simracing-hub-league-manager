@@ -1,3 +1,4 @@
+import { isResultsOnlyLeague } from "@/lib/special-events";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
@@ -188,6 +189,7 @@ export default async function PublicSeasonDetail({
   // way in — the action and the register page refuse it anyway.
   const registrationOpen =
     !season.isArchived &&
+    !isResultsOnlyLeague(slug) &&
     (season.status === "OPEN_REGISTRATION" || season.status === "ACTIVE");
 
   // Signed-in viewer with an active (pending/approved) registration sees

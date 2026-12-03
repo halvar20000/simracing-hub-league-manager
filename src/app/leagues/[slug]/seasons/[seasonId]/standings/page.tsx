@@ -1,6 +1,7 @@
+import { isResultsOnlyLeague } from "@/lib/special-events";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/date";
 import { CountryFlag } from "@/components/CountryFlag";
@@ -69,6 +70,8 @@ export default async function StandingsPage({
   searchParams: Promise<{ view?: string; cls?: string; car?: string }>;
 }) {
   const { slug, seasonId } = await params;
+  // Results-only league: no points, no table (special-events.ts).
+  if (isResultsOnlyLeague(slug)) redirect(`/leagues/${slug}/seasons/${seasonId}`);
   const { view: viewRaw, cls: clsRaw, car: carRaw } = await searchParams;
   const view: ViewMode = viewRaw === "races" ? "races" : "list";
   type Cls = "combined" | "pro" | "am" | "gdc" | "team" | "car";

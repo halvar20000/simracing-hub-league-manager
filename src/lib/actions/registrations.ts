@@ -1,4 +1,5 @@
 "use server";
+import { isResultsOnlyLeague } from "@/lib/special-events";
 
 import { KNOWN_TEAM_VALUE_PREFIX } from "@/lib/league-team-names";
 import { redirect } from "next/navigation";
@@ -123,6 +124,7 @@ export async function createRegistration(
   // Archived seasons take no new entries, whatever their status says.
   if (
     season.isArchived ||
+    isResultsOnlyLeague(leagueSlug) ||
     (season.status !== "OPEN_REGISTRATION" && season.status !== "ACTIVE")
   ) {
     redirect(
@@ -672,6 +674,7 @@ export async function createTeamRegistration(
   // Archived seasons take no new entries, whatever their status says.
   if (
     season.isArchived ||
+    isResultsOnlyLeague(leagueSlug) ||
     (season.status !== "OPEN_REGISTRATION" && season.status !== "ACTIVE")
   ) {
     redirect(

@@ -1,3 +1,4 @@
+import { isResultsOnlyLeague } from "@/lib/special-events";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/auth";
@@ -202,6 +203,7 @@ export default async function RegisterPage({
   // Archived seasons take no new entries, whatever their status says.
   if (
     season.isArchived ||
+    isResultsOnlyLeague(slug) ||
     (season.status !== "OPEN_REGISTRATION" && season.status !== "ACTIVE")
   ) {
     return (

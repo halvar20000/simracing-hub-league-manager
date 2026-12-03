@@ -1,4 +1,5 @@
 "use client";
+import { isResultsOnlyLeague } from "@/lib/special-events";
 
 import { standingsLabel } from "@/lib/fun-league";
 import { useEffect, useState } from "react";
@@ -194,12 +195,14 @@ export function SeasonHero(p: SeasonHeroProps) {
         <div className="mt-5 flex flex-wrap gap-1.5">
           {/* Always show Standings — the standings page renders an empty
               state before the first results, which is useful information. */}
+          {!isResultsOnlyLeague(p.slug) && (
           <Link
             href={`/leagues/${p.slug}/seasons/${p.seasonId}/standings`}
             className="rounded bg-[#ff6b35] px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-[#ff8550]"
           >
             {standingsLabel(p.slug)} →
           </Link>
+          )}
           {p.penaltyPoolMode && p.penaltyPoolMode !== "OFF" && (
             <Link
               href={`/leagues/${p.slug}/seasons/${p.seasonId}/penalty-pool`}

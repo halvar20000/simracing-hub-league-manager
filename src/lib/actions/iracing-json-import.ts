@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { put, del } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { isResultsOnlyLeague } from "@/lib/special-events";
 import { recomputeRoundScoring } from "@/lib/scoring";
 import {
   parseIracingEventJson,
@@ -143,13 +144,96 @@ function buildSummaryQuery(
   return params.toString();
 }
 
+/**
+ * Results-only leagues (special-events.ts): nobody registers beforehand, so
+ * every driver in the result is registered here (APPROVED). The CLS user is
+ * found by iRacing id, else by an unambiguous name match among users without
+ * an iRacing id (that id is then stored on them), else a new user is made from
+ * the iRacing name - linked on the driver's first Discord login like a
+ * pre-registered driver. Returns how many registrations / users were created.
+ */
+async function autoRegisterResultDrivers(
+  seasonId: string,
+  drivers: { custId: number; displayName: string }[],
+  adminUserId: string | null
+): Promise<{ registered: number; newUsers: number }> {
+  let registered = 0;
+  let newUsers = 0;
+  const seen = new Set<number>();
+  for (const d of drivers) {
+    if (seen.has(d.custId)) continue;
+    seen.add(d.custId);
+    const cust = String(d.custId);
+    const name = d.displayName.trim() || `iRacing ${cust}`;
+    let user = await prisma.user.findFirst({ where: { iracingMemberId: cust }, select: { id: true } });
+    if (!user) {
+      const parts = name.split(/\s+/);
+      const first = parts[0];
+      const last = parts.slice(1).join(" ");
+      const candidates = await prisma.user.findMany({
+        where: {
+          iracingMemberId: null,
+          OR: [
+            { name: { equals: name, mode: "insensitive" } },
+            ...(last
+              ? [{ firstName: { equals: first, mode: "insensitive" as const }, lastName: { equals: last, mode: "insensitive" as const } }]
+              : []),
+          ],
+        },
+        select: { id: true },
+        take: 2,
+      });
+      if (candidates.length === 1) {
+        user = candidates[0];
+        await prisma.user.update({ where: { id: user.id }, data: { iracingMemberId: cust } });
+      } else {
+        const parts2 = name.split(/\s+/);
+        user = await prisma.user.create({
+          data: {
+            name,
+            firstName: parts2[0],
+            lastName: parts2.slice(1).join(" ") || null,
+            iracingMemberId: cust,
+          },
+          select: { id: true },
+        });
+        newUsers++;
+      }
+    }
+    const existing = await prisma.registration.findUnique({
+      where: { seasonId_userId: { seasonId, userId: user.id } },
+      select: { id: true, status: true },
+    });
+    if (!existing) {
+      await prisma.registration.create({
+        data: {
+          seasonId,
+          userId: user.id,
+          status: "APPROVED",
+          approvedAt: new Date(),
+          approvedById: adminUserId,
+          notes: "Registered automatically from the race result.",
+        },
+      });
+      registered++;
+    } else if (existing.status !== "APPROVED") {
+      await prisma.registration.update({
+        where: { id: existing.id },
+        data: { status: "APPROVED", approvedAt: new Date(), approvedById: adminUserId },
+      });
+      registered++;
+    }
+  }
+  return { registered, newUsers };
+}
+
 export async function importIracingJson(
   leagueSlug: string,
   seasonId: string,
   roundId: string,
   formData: FormData
 ): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const file = formData.get("jsonFile");
   if (!(file instanceof File) || file.size === 0) {
@@ -196,6 +280,15 @@ export async function importIracingJson(
     where: { id: roundId },
     select: { roundNumber: true, resultJsonBlobUrl: true },
   });
+
+  // Results-only league: register everyone in the result first.
+  if (isResultsOnlyLeague(leagueSlug)) {
+    await autoRegisterResultDrivers(
+      seasonId,
+      parsed.sessions.filter((s) => s.kind === "RACE").flatMap((s) => s.drivers),
+      (admin as { id?: string } | null)?.id ?? null
+    );
+  }
 
   // Pull season roster + build cust_id → registrationId map
   const registrations = await prisma.registration.findMany({

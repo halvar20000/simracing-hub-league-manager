@@ -1,3 +1,4 @@
+import { isResultsOnlyLeague } from "@/lib/special-events";
 import { standingsLabel } from "@/lib/fun-league";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -1035,13 +1036,17 @@ export default async function PublicRoundResults({
             📝 Race Center
           </Link>
         )}
-        <span className="mx-2 text-zinc-700" aria-hidden="true">|</span>
-        <Link
-          href={`/leagues/${slug}/seasons/${seasonId}/standings`}
-          className={`${pillBase} ${pillOff}`}
-        >
-          {standingsLabel(slug)} →
-        </Link>
+        {!isResultsOnlyLeague(slug) && (
+          <>
+            <span className="mx-2 text-zinc-700" aria-hidden="true">|</span>
+            <Link
+              href={`/leagues/${slug}/seasons/${seasonId}/standings`}
+              className={`${pillBase} ${pillOff}`}
+            >
+              {standingsLabel(slug)} →
+            </Link>
+          </>
+        )}
       </div>
 
       {round.resultJsonBlobUrl && (

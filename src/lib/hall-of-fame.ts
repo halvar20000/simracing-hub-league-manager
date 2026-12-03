@@ -23,6 +23,7 @@ import {
   type DriverStanding,
 } from "@/lib/standings";
 import { leagueHasTeamCompetition } from "@/lib/team-visibility";
+import { RESULTS_ONLY_LEAGUE_SLUGS } from "@/lib/special-events";
 import { HOF_LEGACY, type HofEntry, type HofStanding } from "@/lib/hall-of-fame-legacy";
 import { IRLM_ARCHIVE_PREFIX } from "@/lib/irlm-archive";
 
@@ -108,7 +109,12 @@ async function clsSeasons(): Promise<HofSeason[]> {
     // iRLM archive seasons are covered by the legacy snapshot (it also has
     // standings CLS cannot model, e.g. SFL Silver Class); they only lend it
     // their standings link, see buildHallOfFame.
-    where: { status: "COMPLETED", id: { not: { startsWith: IRLM_ARCHIVE_PREFIX } } },
+    // Results-only leagues (special-events.ts) have no champion.
+    where: {
+      status: "COMPLETED",
+      id: { not: { startsWith: IRLM_ARCHIVE_PREFIX } },
+      league: { slug: { notIn: [...RESULTS_ONLY_LEAGUE_SLUGS] } },
+    },
     select: {
       id: true,
       name: true,
