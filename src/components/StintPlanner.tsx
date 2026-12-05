@@ -494,7 +494,7 @@ export default function StintPlanner({
   const {
     t,
     advanced,
-    g61Collapsed,
+    g61Collapsed: g61CollapsedPref,
     setG61Collapsed,
     pitCollapsed,
     setPitCollapsed,
@@ -1643,6 +1643,16 @@ export default function StintPlanner({
 
   // ---- Garage 61 session import (client-side .xlsx parse) ----
   const [g61, setG61] = useState<G61ImportResult | null>(null);
+  // The fold is a per-DEVICE preference, but only means something when the
+  // plan has Garage 61 data: the Show button exists only then. A new plan
+  // with no data used to inherit "collapsed" from an older plan and hid the
+  // import controls with no way back (Johann Solowej, Dec 2026).
+  const g61Collapsed = g61CollapsedPref && !!(g61 || s.g61Analysis);
+  // A fresh pull/import always opens the card, so the result is visible.
+  useEffect(() => {
+    if (g61) setG61Collapsed(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g61]);
   // Pit stops found in an uploaded session export, plus what the user says
   // happened at each one (the data cannot know whether tyres went on).
   const [pitScan, setPitScan] = useState<PitStopScan | null>(null);

@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.2",
+    date: "2026-12-05",
+    changes: [
+      "Stint planner: a new plan no longer starts with the Garage 61 card folded away (and no Show button) because it was folded in another plan on this device. A fresh Garage 61 pull or upload always opens the card.",
+    ],
+  },
+  {
     version: "2.79.1",
     date: "2026-12-03",
     changes: [
