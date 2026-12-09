@@ -17,6 +17,12 @@
  *   No previous round, or one that had already started when the announcement
  *   was saved = only scheduledAt (so turning this on never fires a burst of
  *   older announcements, and a late upload keeps its own time).
+ *   BUT (v2.79.3, Thomas 2026-12-09: "der grätscht immer in laufende rein und
+ *   rutscht dann nach oben"): whatever the case above, nothing is posted while
+ *   another CAS stream is RUNNING - a streamed round (or any round with an
+ *   announcement) that went live in the last MAX_RUN, until MIN_RUN passed and
+ *   no streamer channel is live (or its time limit is reached). A post made
+ *   during a stream scrolls away in the busy channel and nobody sees it.
  *
  * Round.startsAt is the naive Berlin wall clock (see match-stream.ts).
  */
@@ -83,6 +89,60 @@ export async function previousStream(
   };
 }
 
+/**
+ * The CAS stream running at `now`, if any: the latest round of a streamed
+ * league (or with a stream announcement) whose stream started within its
+ * MAX_RUN before `now`. Its own round is left out.
+ */
+export async function runningStream(
+  now: Date,
+  excludeRoundId?: string
+): Promise<PreviousStream | null> {
+  // Round.startsAt is naive local; a +-1 day window covers every offset, the
+  // exact check is done on the true instant below.
+  const longest = Math.max(MAX_RUN_MS, ...Object.values(MAX_RUN_LONG_MS));
+  const rounds = await prisma.round.findMany({
+    where: {
+      startsAt: {
+        gte: new Date(now.getTime() - longest - 26 * 3600 * 1000),
+        lte: new Date(now.getTime() + 26 * 3600 * 1000),
+      },
+      ...(excludeRoundId ? { id: { not: excludeRoundId } } : {}),
+      season: liveSeasonWhere,
+      OR: [
+        { season: { league: { slug: { in: STREAM_LEAGUES.map((l) => l.slug) } } } },
+        { streamAnnouncement: { isNot: null } },
+      ],
+    },
+    select: {
+      id: true,
+      roundNumber: true,
+      track: true,
+      startsAt: true,
+      streamAnnouncement: { select: { streamAt: true } },
+      season: { select: { league: { select: { slug: true, name: true } } } },
+    },
+  });
+  let best: PreviousStream | null = null;
+  for (const r of rounds) {
+    const start = instant(r.streamAnnouncement?.streamAt ?? r.startsAt);
+    const slug = r.season.league.slug;
+    const latest = new Date(start.getTime() + (MAX_RUN_LONG_MS[slug] ?? MAX_RUN_MS));
+    if (start > now || now >= latest) continue;
+    if (best && best.start >= start) continue;
+    best = {
+      roundId: r.id,
+      leagueSlug: slug,
+      leagueName: r.season.league.name,
+      roundNumber: r.roundNumber,
+      track: r.track,
+      start,
+      latest,
+    };
+  }
+  return best;
+}
+
 export type PostDecision = { due: boolean; why: string };
 
 /**
@@ -94,6 +154,16 @@ export async function postDecision(
   liveNow: () => Promise<string[] | null>,
   now: Date = new Date()
 ): Promise<PostDecision> {
+  // Never into a stream that is still running (any league, any case below).
+  const running = await runningStream(now, a.round.id);
+  if (running) {
+    const tag = `${running.leagueSlug} R${running.roundNumber}`;
+    if (now.getTime() < running.start.getTime() + MIN_RUN_MS)
+      return { due: false, why: `stream ${tag} running` };
+    const live = await liveNow();
+    if (live === null) return { due: false, why: `Twitch not reachable - waiting for the end of ${tag}` };
+    if (live.length) return { due: false, why: `still live: ${live.join(", ")} (${tag})` };
+  }
   const prev = await previousStream(a.round.startsAt, a.round.id);
   if (!prev || prev.start <= a.createdAt) {
     if (now >= a.scheduledAt) return { due: true, why: "post-at time reached" };

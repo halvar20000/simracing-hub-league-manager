@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.3",
+    date: "2026-12-09",
+    changes: [
+      "Stream announcements never go out while another CAS stream is still running, also when the announcement was saved late or its Post-at time has come. They wait until that stream is over (nobody live on Twitch any more, or its time limit), so the post stays at the bottom of the channel instead of scrolling away during the race.",
+    ],
+  },
+  {
     version: "2.79.2",
     date: "2026-12-05",
     changes: [
