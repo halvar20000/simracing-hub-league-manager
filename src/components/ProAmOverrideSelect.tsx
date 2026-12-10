@@ -2,10 +2,13 @@
 
 import { setRegistrationProAmClass } from "@/lib/actions/admin-registrations";
 
+// Same colours as the stream overlays (Andreas, 2026-12-10): PRO red, AM
+// green; Auto (no class set yet) stays grey with a dashed border so it can't
+// be mistaken for AM.
 const COLOR: Record<string, string> = {
-  PRO: "border-emerald-700/50 bg-emerald-950/40 text-emerald-200",
-  AM: "border-zinc-700/50 bg-zinc-900 text-zinc-300",
-  AUTO: "border-zinc-700/50 bg-zinc-900 text-zinc-500 italic",
+  PRO: "border-red-800/60 bg-red-950/50 text-red-200",
+  AM: "border-emerald-700/50 bg-emerald-950/40 text-emerald-200",
+  AUTO: "border-dashed border-zinc-600 bg-transparent text-zinc-500 italic",
 };
 
 export default function ProAmOverrideSelect({

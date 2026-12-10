@@ -19,6 +19,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.5",
+    date: "2026-12-10",
+    changes: [
+      "Admin roster: the Pro/Am column shows PRO in red and AM in green (the stream colours); a driver without a class yet (Auto) has a grey dashed box, so it no longer looks like AM.",
+      "Admin roster: when Accepted was set automatically on Sent (the driver already had the league's Discord driver role), a note under Accepted says so.",
+    ],
+  },
+  {
     version: "2.79.4",
     date: "2026-12-10",
     changes: [

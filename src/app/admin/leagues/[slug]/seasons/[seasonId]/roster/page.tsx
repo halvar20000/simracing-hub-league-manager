@@ -398,6 +398,10 @@ export default async function RosterPage({
                           field="iracingInvitationAccepted"
                           value={reg.iracingInvitationAccepted}
                         />
+                        <AutoAcceptedNote
+                          notice={inviteNotices.get(reg.id)}
+                          accepted={reg.iracingInvitationAccepted}
+                        />
                       </td>
                       <td className="px-2 py-3 text-xs whitespace-nowrap">
                         <span
@@ -813,6 +817,10 @@ export default async function RosterPage({
                     field="iracingInvitationAccepted"
                     value={r.iracingInvitationAccepted}
                   />
+                  <AutoAcceptedNote
+                    notice={inviteNotices.get(r.id)}
+                    accepted={r.iracingInvitationAccepted}
+                  />
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end gap-2">
@@ -1090,6 +1098,29 @@ function InviteNoticeWarning({ notice }: { notice: InviteNoticeState | undefined
   return (
     <div className="mt-1 text-[10px] text-red-400" title={detail}>
       ⚠ Discord {parts.join(" + ")} failed
+    </div>
+  );
+}
+
+/**
+ * Under the Accepted dropdown: Accepted was set by CLS itself when Invite went
+ * to Sent, because the driver already had the league's Discord driver role
+ * (v2.52.4). Andreas, 2026-12-10: the jump was easy to overlook.
+ */
+function AutoAcceptedNote({
+  notice,
+  accepted,
+}: {
+  notice: InviteNoticeState | undefined;
+  accepted: string;
+}) {
+  if (!notice || notice.role !== ROLE_ALREADY || accepted !== "YES") return null;
+  return (
+    <div
+      className="mt-1 text-[10px] text-amber-300"
+      title="Set automatically when Invite went to Sent: the driver already had the league's Discord driver role, so he is already in the iRacing league roster. No DM, no reminder."
+    >
+      ⓘ auto · had Discord role
     </div>
   );
 }
