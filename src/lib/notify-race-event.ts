@@ -249,12 +249,22 @@ export async function ensureRaceEventForRound(
     events = list.data;
   }
 
-  const match = events.find(
-    (e) => isLiveEvent(e) && e.name === payload.name
-  );
+  // Match by name first; fall back to the round URL in the description, so a
+  // round whose track was filled in later ("Not yet determined" -> real
+  // track) renames its event instead of leaving the old one behind.
+  const roundPath = `/rounds/${round.id}`;
+  const match =
+    events.find((e) => isLiveEvent(e) && e.name === payload.name) ??
+    events.find(
+      (e) =>
+        isLiveEvent(e) &&
+        typeof e.description === "string" &&
+        e.description.includes(roundPath)
+    );
 
   if (match) {
     const drifted =
+      match.name !== payload.name ||
       match.scheduled_start_time !== payload.scheduled_start_time ||
       match.scheduled_end_time !== payload.scheduled_end_time ||
       (match.entity_metadata?.location ?? "") !== payload.location;

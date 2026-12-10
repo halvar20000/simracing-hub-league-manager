@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.4",
+    date: "2026-12-10",
+    changes: [
+      "Discord race events: when a round's track is filled in later (e.g. \"Not yet determined\" → the real track), the existing event is renamed instead of a second event being created next to the old one.",
+    ],
+  },
+  {
     version: "2.79.3",
     date: "2026-12-09",
     changes: [
