@@ -1194,9 +1194,9 @@ function AutoAcceptedNote({
     return (
       <div
         className="mt-1 text-[10px] text-amber-300"
-        title="Set automatically by the old rule (driver had the Discord driver role). That rule also hit new drivers: check whether he is really in the iRacing league roster, else set Not accepted."
+        title="NOT a live check. Accepted was set by CLS itself (old rule until 10.12.2026, when Invite went to Sent and the driver had the Discord driver role) - nobody checked iRacing. That rule also hit new drivers: check whether he is really in the iRacing league roster, else set Not accepted. Whether a driver is on the CAS Discord is shown next to his name."
       >
-        ⚠ auto (Discord role) · check
+        ⚠ set by CLS (old rule) · check iRacing
       </div>
     );
   }

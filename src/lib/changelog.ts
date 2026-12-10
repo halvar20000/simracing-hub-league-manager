@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.80.1",
+    date: "2026-12-10",
+    changes: [
+      "Admin roster: the yellow note under Accepted now reads \"set by CLS (old rule) · check iRacing\". It only marks drivers whose Accepted CLS set by itself under the old Discord-role rule; it is not a live Discord check (that is the \"Not on Discord\" tag next to the name).",
+    ],
+  },
+  {
     version: "2.80.0",
     date: "2026-12-10",
     changes: [
