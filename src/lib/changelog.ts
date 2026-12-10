@@ -19,6 +19,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.79.6",
+    date: "2026-12-10",
+    changes: [
+      "Admin roster: Sent sets Accepted by itself only for a driver who raced an earlier season of the same league with an accepted invitation (he is in the iRacing league roster already). Holding the Discord driver role no longer counts - new drivers could have it too and jumped to Accepted without ever getting the invitation notice.",
+      "Rows set to Accepted by the old Discord-role rule show \"⚠ auto (Discord role) · check\" under Accepted.",
+    ],
+  },
+  {
     version: "2.79.5",
     date: "2026-12-10",
     changes: [

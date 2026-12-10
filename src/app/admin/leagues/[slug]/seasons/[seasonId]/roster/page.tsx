@@ -36,6 +36,7 @@ import {
   INVITE_REMINDER_AFTER_MS,
   loadInviteNotices,
   ROLE_ALREADY,
+  ROLE_PRIOR,
   type InviteNoticeState,
 } from "@/lib/iracing-invite-notice";
 
@@ -1085,7 +1086,7 @@ const fmtNoticeTime = (d: Date) =>
 function InviteNoticeWarning({ notice }: { notice: InviteNoticeState | undefined }) {
   if (!notice) return null;
   const failed = (v: string | null) =>
-    v != null && v !== "done" && v !== "off" && v !== ROLE_ALREADY;
+    v != null && v !== "done" && v !== "off" && v !== ROLE_ALREADY && v !== ROLE_PRIOR;
   const parts = [
     (notice.reminderError ?? notice.noticeError) && "DM",
     failed(notice.role) && "role",
@@ -1104,8 +1105,9 @@ function InviteNoticeWarning({ notice }: { notice: InviteNoticeState | undefined
 
 /**
  * Under the Accepted dropdown: Accepted was set by CLS itself when Invite went
- * to Sent, because the driver already had the league's Discord driver role
- * (v2.52.4). Andreas, 2026-12-10: the jump was easy to overlook.
+ * to Sent (Andreas, 2026-12-10: the jump was easy to overlook). ROLE_PRIOR =
+ * raced an earlier season of the league; ROLE_ALREADY = the old Discord-role
+ * test (before v2.79.6), which also hit NEW drivers - check those by hand.
  */
 function AutoAcceptedNote({
   notice,
@@ -1114,27 +1116,51 @@ function AutoAcceptedNote({
   notice: InviteNoticeState | undefined;
   accepted: string;
 }) {
-  if (!notice || notice.role !== ROLE_ALREADY || accepted !== "YES") return null;
-  return (
-    <div
-      className="mt-1 text-[10px] text-amber-300"
-      title="Set automatically when Invite went to Sent: the driver already had the league's Discord driver role, so he is already in the iRacing league roster. No DM, no reminder."
-    >
-      ⓘ auto · had Discord role
-    </div>
-  );
+  if (!notice || accepted !== "YES") return null;
+  if (notice.role === ROLE_PRIOR) {
+    return (
+      <div
+        className="mt-1 text-[10px] text-sky-300"
+        title="Set automatically when Invite went to Sent: the driver raced an earlier season of this league with an accepted invitation, so he is already in the iRacing league roster. No DM, no reminder."
+      >
+        ⓘ auto · earlier season
+      </div>
+    );
+  }
+  if (notice.role === ROLE_ALREADY) {
+    return (
+      <div
+        className="mt-1 text-[10px] text-amber-300"
+        title="Set automatically by the old rule (driver had the Discord driver role). That rule also hit new drivers: check whether he is really in the iRacing league roster, else set Not accepted."
+      >
+        ⚠ auto (Discord role) · check
+      </div>
+    );
+  }
+  return null;
 }
 
 function InviteNoticeDetail({ notice }: { notice: InviteNoticeState | undefined }) {
   if (!notice) return null;
   const sentAt = new Date(notice.sentAt);
+  if (notice.role === ROLE_PRIOR) {
+    return (
+      <div className="pb-2.5 text-xs text-zinc-500">
+        <p>
+          Raced an earlier season of this league with an accepted invitation (
+          {fmtNoticeTime(sentAt)}): already in the league roster, so no notice, no chat
+          message and no reminder. Accepted was set automatically.
+        </p>
+      </div>
+    );
+  }
   if (notice.role === ROLE_ALREADY) {
     return (
       <div className="pb-2.5 text-xs text-zinc-500">
         <p>
-          Already had the driver role on Discord ({fmtNoticeTime(sentAt)}): already in the
-          league roster, so no notice, no chat message and no reminder. Accepted was set
-          automatically.
+          Had the driver role on Discord ({fmtNoticeTime(sentAt)}), so Accepted was set
+          automatically and no notice was sent (old rule, before v2.79.6). New drivers can
+          hold that role too: check he is really in the iRacing league roster.
         </p>
       </div>
     );

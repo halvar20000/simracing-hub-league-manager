@@ -20,7 +20,6 @@
  */
 import {
   addGuildMemberRole,
-  getGuildMember,
   postBotMessage,
   sendDirectMessage,
 } from "@/lib/discord-bot";
@@ -156,6 +155,14 @@ export function inviteChatText(discordUserId: string): string {
 const NO_DISCORD = "No Discord account linked";
 /** `role` value: the driver already had the role, so nothing was sent. */
 export const ROLE_ALREADY = "already";
+/**
+ * `role` value: the driver raced an earlier season of this league with an
+ * accepted invitation, so he is in the iRacing league roster already and
+ * nothing was sent. Replaces the Discord-role test (v2.52.4) on 2026-12-10:
+ * Andreas saw NEW drivers jump to Accepted because they held the driver role
+ * on Discord without ever being in the iRacing roster.
+ */
+export const ROLE_PRIOR = "prior-season";
 
 /** Never throws. Returns the reason on failure, null when delivered. */
 async function dmDriver(userId: string, content: string): Promise<string | null> {
@@ -213,6 +220,7 @@ async function dmDiscordId(discordId: string, content: string): Promise<string |
 
 const select = {
   userId: true,
+  seasonId: true,
   status: true,
   isTeamManager: true,
   retiredAt: true,
@@ -245,27 +253,34 @@ export async function notifyInvitationSent(registrationId: string): Promise<void
   ]);
   const roleId = config.roleId ?? league.discordRsvpRoleId;
 
-  // Already holds the league's driver role = already in the iRacing league
-  // roster (Thomas, 2026-11-12): nothing to accept, so no DM, no chat ping,
-  // no role call (Discord may refuse it even though nothing would change) and
-  // Accepted is set, which also rules out the 48 h reminder.
-  if (roleId && league.discordGuildId && discordId) {
-    const member = await getGuildMember(league.discordGuildId, discordId);
-    if (member.ok && member.data?.roles?.includes(roleId)) {
-      await prisma.registration.update({
-        where: { id: registrationId },
-        data: { iracingInvitationAccepted: "YES" },
-      });
-      await saveNotice(registrationId, {
-        sentAt: new Date().toISOString(),
-        noticeError: null,
-        reminderAt: null,
-        reminderError: null,
-        role: ROLE_ALREADY,
-        chat: "off",
-      });
-      return;
-    }
+  // Raced an earlier season of this league with an accepted invitation =
+  // already in the iRacing league roster (Thomas, 2026-11-12 / 2026-12-10):
+  // nothing to accept, so no DM, no chat ping, no role call, and Accepted is
+  // set, which also rules out the 48 h reminder. The Discord driver role is
+  // NOT proof - new drivers can hold it too.
+  const earlier = await prisma.registration.findFirst({
+    where: {
+      userId: reg.userId,
+      status: "APPROVED",
+      iracingInvitationAccepted: "YES",
+      season: { leagueId: league.id, id: { not: reg.seasonId } },
+    },
+    select: { id: true },
+  });
+  if (earlier) {
+    await prisma.registration.update({
+      where: { id: registrationId },
+      data: { iracingInvitationAccepted: "YES" },
+    });
+    await saveNotice(registrationId, {
+      sentAt: new Date().toISOString(),
+      noticeError: null,
+      reminderAt: null,
+      reminderError: null,
+      role: ROLE_PRIOR,
+      chat: "off",
+    });
+    return;
   }
 
   const [noticeError, role, chat] = await Promise.all([
