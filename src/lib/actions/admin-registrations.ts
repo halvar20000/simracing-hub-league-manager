@@ -20,10 +20,40 @@ import {
   clearInvitationNotice,
   notifyInvitationSent,
 } from "@/lib/iracing-invite-notice";
+import { CAS_DISCORD_INVITE, approvalBlock, casDiscordState } from "@/lib/cas-discord-member";
 import type { RegistrationStatus, ProAmClass } from "@prisma/client";
+
+/**
+ * Approval needs the driver on the CAS Discord (Thomas, 2026-12-10). Refused
+ * = back to the roster with the reason; Discord not reachable never blocks.
+ */
+async function requireOnCasDiscord(registrationId: string, backTo?: string): Promise<void> {
+  const reg = await prisma.registration.findUnique({
+    where: { id: registrationId },
+    select: {
+      userId: true,
+      seasonId: true,
+      isTeamManager: true,
+      user: { select: { firstName: true, lastName: true } },
+      season: { select: { league: { select: { slug: true, discordGuildId: true } } } },
+    },
+  });
+  if (!reg || reg.isTeamManager) return;
+  const why = approvalBlock(
+    await casDiscordState(reg.userId, reg.season.league.discordGuildId, true)
+  );
+  if (!why) return;
+  const name = `${reg.user.firstName ?? ""} ${reg.user.lastName ?? ""}`.trim() || "This driver";
+  redirect(
+    `${backTo ?? `/admin/leagues/${reg.season.league.slug}/seasons/${reg.seasonId}/roster`}?error=${encodeURIComponent(
+      `Not approved: ${name} ${why}. Being on the CAS Discord (${CAS_DISCORD_INVITE}) is required.`
+    )}`
+  );
+}
 
 export async function approveRegistration(registrationId: string) {
   const admin = await requireAdmin();
+  await requireOnCasDiscord(registrationId);
 
   const reg = await prisma.registration.update({
     where: { id: registrationId },
@@ -256,6 +286,21 @@ export async function updateRegistration(
     proAmClass,
     notes,
   };
+
+  // Turning a registration into APPROVED needs the CAS Discord; an already
+  // approved one can still be edited.
+  if (status === "APPROVED") {
+    const before = await prisma.registration.findUnique({
+      where: { id: registrationId },
+      select: { status: true },
+    });
+    if (before && before.status !== "APPROVED") {
+      await requireOnCasDiscord(
+        registrationId,
+        `/admin/leagues/${leagueSlug}/seasons/${seasonId}/roster/${registrationId}/edit`
+      );
+    }
+  }
 
   const data =
     status === "APPROVED"

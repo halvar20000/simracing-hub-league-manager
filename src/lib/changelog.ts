@@ -19,6 +19,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.80.0",
+    date: "2026-12-10",
+    changes: [
+      "Being on the CAS Discord is now required. Registering for a season (solo, team leader or team manager) is refused until you have joined the CAS Discord; the registration page says so with the invite link.",
+      "Admin roster: every driver who is not on the CAS Discord shows \"Not on Discord\" (or \"No Discord linked\" for teammates entered by their team leader who never logged in to CLS with Discord). Such a driver cannot be approved until he joins and, for teammates, logs in to CLS with Discord once.",
+    ],
+  },
+  {
     version: "2.79.6",
     date: "2026-12-10",
     changes: [

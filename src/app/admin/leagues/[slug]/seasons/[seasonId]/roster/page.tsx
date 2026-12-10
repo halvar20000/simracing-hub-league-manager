@@ -14,6 +14,12 @@ import {
 } from "@/lib/actions/admin-registrations";
 import { getSeasonCapInfo, getWaitlist } from "@/lib/waitlist";
 import RegistrationFlagSelect from "@/components/RegistrationFlagSelect";
+import {
+  CAS_DISCORD_INVITE,
+  approvalBlock,
+  casDiscordStates,
+  type CasDiscordState,
+} from "@/lib/cas-discord-member";
 import RegistrationCarSelect from "@/components/RegistrationCarSelect";
 import TeamManageModal from "@/components/TeamManageModal";
 import {
@@ -45,11 +51,16 @@ export default async function RosterPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; seasonId: string }>;
-  searchParams: Promise<{ driver?: string }>;
+  searchParams: Promise<{ driver?: string; error?: string }>;
 }) {
   await requireAdmin();
   const { slug, seasonId } = await params;
-  const { driver: openDriverId } = await searchParams;
+  const { driver: openDriverId, error: pageError } = await searchParams;
+  const errorBanner = pageError ? (
+    <div className="rounded border border-red-800 bg-red-950 p-3 text-sm text-red-200">
+      {pageError}
+    </div>
+  ) : null;
   const season = await prisma.season.findUnique({
     where: { id: seasonId },
     include: { league: true },
@@ -167,6 +178,10 @@ export default async function RosterPage({
     const inviteNotices = await loadInviteNotices(
       teamsWithRegs.flatMap((t) => t.registrations.map((r) => r.id))
     );
+    const discordStates = await casDiscordStates(
+      teamsWithRegs.flatMap((t) => t.registrations.map((r) => r.userId)),
+      season.league.discordGuildId
+    );
     const fmtDate = (d: Date) =>
       d.toLocaleDateString("en-GB", {
         day: "2-digit",
@@ -176,6 +191,7 @@ export default async function RosterPage({
 
     return (
       <div className="space-y-6">
+        {errorBanner}
         <div>
           <Link
             href={`/admin/leagues/${slug}/seasons/${seasonId}`}
@@ -324,6 +340,7 @@ export default async function RosterPage({
                               Multi-team
                             </span>
                           )}
+                          <DiscordBadge state={discordStates.get(reg.userId)} />
                           {reg.retiredAt && (
                             <span className="ml-2 rounded bg-amber-950 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300 no-underline">
                               Retired
@@ -341,6 +358,7 @@ export default async function RosterPage({
                             showFee={showFee}
                             capEnabled={false}
                             notice={inviteNotices.get(reg.id)}
+                            discord={discordStates.get(reg.userId)}
                             editHref={`/admin/leagues/${slug}/seasons/${seasonId}/roster/${reg.id}/edit`}
                           />
                         </DriverManageModal>
@@ -497,6 +515,10 @@ export default async function RosterPage({
     (r) => r.status === "PENDING"
   ).length;
   const inviteNotices = await loadInviteNotices(registrations.map((r) => r.id));
+  const discordStates = await casDiscordStates(
+    registrations.map((r) => r.userId),
+    season.league.discordGuildId
+  );
 
   // Waiting list (only active when the season has a maxDrivers cap).
   const capInfo = await getSeasonCapInfo(seasonId);
@@ -512,6 +534,7 @@ export default async function RosterPage({
 
   return (
     <div className="space-y-6">
+      {errorBanner}
       <div>
         <Link
           href={`/admin/leagues/${slug}/seasons/${seasonId}`}
@@ -714,6 +737,7 @@ export default async function RosterPage({
                     ) : (
                       <>{r.user.firstName} {r.user.lastName}</>
                     )}
+                    <DiscordBadge state={discordStates.get(r.userId)} />
                     {r.retiredAt && (
                       <span className="ml-2 rounded bg-amber-950 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300 no-underline">
                         Retired
@@ -735,6 +759,7 @@ export default async function RosterPage({
                       showFee={showFee}
                       capEnabled={capInfo.enabled}
                       notice={inviteNotices.get(r.id)}
+                      discord={discordStates.get(r.userId)}
                       editHref={`/admin/leagues/${slug}/seasons/${seasonId}/roster/${r.id}/edit`}
                     />
                   </DriverManageModal>
@@ -827,6 +852,7 @@ export default async function RosterPage({
                   <div className="flex justify-end gap-2">
                     <RegistrationActions
                       reg={r}
+                      discord={discordStates.get(r.userId)}
                       capEnabled={capInfo.enabled}
                       editHref={`/admin/leagues/${slug}/seasons/${seasonId}/roster/${r.id}/edit`}
                     />
@@ -931,26 +957,61 @@ type RosterRegistration = {
   user: { firstName: string | null; lastName: string | null };
 };
 
+/** Next to the driver's name: is he on the CAS Discord (a must, 2026-12-10)? */
+function DiscordBadge({ state }: { state: CasDiscordState | undefined }) {
+  if (state === "not-member")
+    return (
+      <span
+        className="ml-2 rounded bg-red-950 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-red-300"
+        title={`Not on the CAS Discord. Send him ${CAS_DISCORD_INVITE}; approval is blocked until he joins.`}
+      >
+        Not on Discord
+      </span>
+    );
+  if (state === "no-discord")
+    return (
+      <span
+        className="ml-2 rounded bg-red-950 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-red-300"
+        title={`No Discord account linked in CLS (entered by his team leader?). He must join ${CAS_DISCORD_INVITE} and log in to CLS with Discord once; approval is blocked until then.`}
+      >
+        No Discord linked
+      </span>
+    );
+  return null;
+}
+
 /** Approve / reject / grid / retire / edit / delete, for one registration. */
 function RegistrationActions({
   reg: r,
   capEnabled,
   editHref,
+  discord,
 }: {
   reg: RosterRegistration;
   capEnabled: boolean;
   editHref: string;
+  discord?: CasDiscordState;
 }) {
+  const block = discord ? approvalBlock(discord) : null;
   return (
     <>
       {r.status === "PENDING" && (
         <>
-          <form action={approveRegistration.bind(null, r.id)}>
-            <SubmitWithSpinner
-              label="Approve"
-              className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-500"
-            />
-          </form>
+          {block ? (
+            <span
+              className="cursor-not-allowed rounded border border-red-800/60 px-2 py-1 text-xs text-red-300"
+              title={`Cannot approve: the driver ${block}. Being on the CAS Discord is required.`}
+            >
+              Approve 🔒
+            </span>
+          ) : (
+            <form action={approveRegistration.bind(null, r.id)}>
+              <SubmitWithSpinner
+                label="Approve"
+                className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-500"
+              />
+            </form>
+          )}
           <form action={rejectRegistration.bind(null, r.id)}>
             <SubmitWithSpinner
               label="Reject"
@@ -1015,6 +1076,7 @@ function DriverPanel({
   capEnabled,
   notice,
   editHref,
+  discord,
 }: {
   reg: RosterRegistration;
   subtitle: string;
@@ -1022,6 +1084,7 @@ function DriverPanel({
   capEnabled: boolean;
   notice: InviteNoticeState | undefined;
   editHref: string;
+  discord?: CasDiscordState;
 }) {
   const row = "flex items-center justify-between gap-3 border-t border-zinc-800 py-2.5";
   return (
@@ -1066,7 +1129,7 @@ function DriverPanel({
         />
       </div>
       <div className="flex flex-wrap gap-2 border-t border-zinc-800 pt-3">
-        <RegistrationActions reg={reg} capEnabled={capEnabled} editHref={editHref} />
+        <RegistrationActions reg={reg} capEnabled={capEnabled} editHref={editHref} discord={discord} />
       </div>
     </div>
   );

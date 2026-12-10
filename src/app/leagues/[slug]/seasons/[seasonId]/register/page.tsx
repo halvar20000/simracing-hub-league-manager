@@ -2,6 +2,7 @@ import { isResultsOnlyLeague } from "@/lib/special-events";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/auth";
+import { CAS_DISCORD_INVITE, casDiscordState } from "@/lib/cas-discord-member";
 import { prisma } from "@/lib/prisma";
 import { createRegistration, createTeamRegistration } from "@/lib/actions/registrations";
 import { getLeaguePayment } from "@/lib/payment";
@@ -169,6 +170,32 @@ export default async function RegisterPage({
   });
 
   if (!season || season.league.slug !== slug) notFound();
+
+  // Being on the CAS Discord is a must (2026-12-10): say so before the form
+  // is filled in, the submit is refused otherwise.
+  const discordState = await casDiscordState(session.user.id, season.league.discordGuildId);
+  const discordBanner =
+    discordState === "not-member" || discordState === "no-discord" ? (
+      <div className="rounded border border-orange-700/60 bg-orange-950/30 p-3 text-sm space-y-1">
+        <p className="font-bold text-white">
+          You are not on the CAS Discord yet. Joining is mandatory to register.
+        </p>
+        <p className="font-bold text-white">
+          Du bist noch nicht auf dem CAS-Discord. Ohne Beitritt ist keine Anmeldung möglich.
+        </p>
+        <p className="text-xs text-zinc-300">
+          <a
+            href={CAS_DISCORD_INVITE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono font-semibold text-orange-300 underline hover:text-orange-200"
+          >
+            {CAS_DISCORD_INVITE}
+          </a>{" "}
+          — join, then reload this page. / beitreten, dann diese Seite neu laden.
+        </p>
+      </div>
+    ) : null;
 
   if (season.registrationToken && season.registrationToken !== t) {
     return (
@@ -388,6 +415,7 @@ export default async function RegisterPage({
           )}
         </div>
 
+        {discordBanner}
         {error && (
           <div className="rounded border border-red-800 bg-red-950 p-3 text-sm text-red-200">
             {error}
@@ -776,6 +804,7 @@ export default async function RegisterPage({
         </div>
       )}
 
+      {discordBanner}
       {error && (
         <div className="rounded border border-red-800 bg-red-950 p-3 text-sm text-red-200">
           {error}

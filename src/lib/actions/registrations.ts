@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
+import { CAS_DISCORD_INVITE, casDiscordState } from "@/lib/cas-discord-member";
 import {
   recomputeWaitlistForSeason,
   setRegistrationRetired,
@@ -91,6 +92,10 @@ function withQuery(base: string, key: string, value: string): string {
  * carry the token back. Returns a prefix ending in "?" (or "?t=…&") so call
  * sites can append `error=…`.
  */
+const NOT_ON_DISCORD_MSG =
+  `You have to be on the CAS Discord to register: join ${CAS_DISCORD_INVITE} and submit again. / ` +
+  `Für die Anmeldung musst du auf dem CAS-Discord sein: tritt über ${CAS_DISCORD_INVITE} bei und schicke die Anmeldung noch einmal ab.`;
+
 function registerBaseUrl(
   leagueSlug: string,
   seasonId: string,
@@ -153,6 +158,14 @@ export async function createRegistration(
         registerBase.replace(/[?&]$/, "")
       )}`
     );
+  }
+
+  // Being on the CAS Discord is a must (Thomas, 2026-12-10). Asked live, so
+  // joining and pressing Submit again works at once. "unknown" (Discord not
+  // reachable) never blocks.
+  const discordState = await casDiscordState(user.id, season.league.discordGuildId, true);
+  if (discordState === "not-member" || discordState === "no-discord") {
+    redirect(`${registerBase}error=${encodeURIComponent(NOT_ON_DISCORD_MSG)}`);
   }
 
   let startNumber: string | null;
@@ -697,6 +710,12 @@ export async function createTeamRegistration(
     !leader.iracingMemberId
   ) {
     redirect("/profile?error=Please+complete+your+profile+before+registering");
+  }
+
+  // Being on the CAS Discord is a must, for the leader / manager too.
+  const discordState = await casDiscordState(leader.id, season.league.discordGuildId, true);
+  if (discordState === "not-member" || discordState === "no-discord") {
+    redirect(`${registerBase}error=${encodeURIComponent(NOT_ON_DISCORD_MSG)}`);
   }
 
   // ---------- parse form ----------
