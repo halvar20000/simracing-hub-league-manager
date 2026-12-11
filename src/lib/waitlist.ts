@@ -103,7 +103,10 @@ export async function getSeasonCapInfo(seasonId: string): Promise<SeasonCapInfo>
 export type WaitlistEntry = {
   registrationId: string;
   userId: string;
+  /** Real name (first + last), else the Discord / account name. */
   name: string | null;
+  /** Discord / account name when it differs from the real name. */
+  accountName: string | null;
   startNumber: string | null;
   registeredAt: Date;
   /** 1-based position in the queue. */
@@ -120,17 +123,23 @@ export async function getWaitlist(seasonId: string): Promise<WaitlistEntry[]> {
       userId: true,
       startNumber: true,
       createdAt: true,
-      user: { select: { name: true } },
+      user: { select: { name: true, firstName: true, lastName: true } },
     },
   });
-  return rows.map((r, i) => ({
+  return rows.map((r, i) => {
+    // Andreas, 2026-12-11: the list showed Discord names ("FreakY | David")
+    // nobody could match - real name first, Discord name as a hint.
+    const real = [r.user.firstName, r.user.lastName].filter(Boolean).join(" ").trim();
+    return {
     registrationId: r.id,
     userId: r.userId,
-    name: r.user.name,
+    name: real || r.user.name,
+    accountName: real && r.user.name && r.user.name !== real ? r.user.name : null,
     startNumber: r.startNumber,
     registeredAt: r.createdAt,
     position: i + 1,
-  }));
+    };
+  });
 }
 
 /** Resolve a user's Discord ID for DMs: linked OAuth account, then admin-set field. */

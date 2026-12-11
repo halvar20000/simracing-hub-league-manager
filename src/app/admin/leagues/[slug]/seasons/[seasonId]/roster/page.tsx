@@ -914,6 +914,11 @@ export default async function RosterPage({
                       </td>
                       <td className="px-3 py-2 font-medium text-zinc-100">
                         {w.name ?? "—"}
+                        {w.accountName && (
+                          <div className="text-xs font-normal text-zinc-500">
+                            Discord: {w.accountName}
+                          </div>
+                        )}
                       </td>
                       <td className="px-3 py-2 text-zinc-400 tabular-nums">
                         {fmtDateTime(w.registeredAt)}

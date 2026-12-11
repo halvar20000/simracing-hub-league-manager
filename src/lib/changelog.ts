@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.80.3",
+    date: "2026-12-11",
+    changes: [
+      "Waiting list (admin and public roster): drivers are listed by their real name, not their Discord name. The admin list shows the Discord name underneath.",
+    ],
+  },
+  {
     version: "2.80.2",
     date: "2026-12-11",
     changes: [
