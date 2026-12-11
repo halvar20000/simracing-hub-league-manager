@@ -46,14 +46,25 @@ async function requireOnCasDiscord(registrationId: string, backTo?: string): Pro
   const name = `${reg.user.firstName ?? ""} ${reg.user.lastName ?? ""}`.trim() || "This driver";
   redirect(
     `${backTo ?? `/admin/leagues/${reg.season.league.slug}/seasons/${reg.seasonId}/roster`}?error=${encodeURIComponent(
-      `Not approved: ${name} ${why}. Being on the CAS Discord (${CAS_DISCORD_INVITE}) is required.`
+      `Not approved: ${name} ${why}. Being on the CAS Discord (${CAS_DISCORD_INVITE}) is required - to approve anyway, use "Approve anyway" in the roster or the checkbox on the edit page.`
     )}`
   );
 }
 
-export async function approveRegistration(registrationId: string) {
+/**
+ * `overrideDiscord`: the admin approves a driver who is not on the CAS Discord
+ * on purpose (Thomas, 2026-12-11: a driver the DM cannot reach, already
+ * invited in iRacing - the admin must always be able to decide).
+ */
+export async function approveRegistration(registrationId: string, overrideDiscord: unknown = false) {
   const admin = await requireAdmin();
-  await requireOnCasDiscord(registrationId);
+  // strictly true: a <form action={approveRegistration.bind(null, id)}> passes
+  // its FormData here, which must NOT count as an override
+  if (overrideDiscord === true) {
+    console.log(`[approve] ${registrationId}: CAS Discord check overridden by ${admin.id}`);
+  } else {
+    await requireOnCasDiscord(registrationId);
+  }
 
   const reg = await prisma.registration.update({
     where: { id: registrationId },
@@ -294,7 +305,7 @@ export async function updateRegistration(
       where: { id: registrationId },
       select: { status: true },
     });
-    if (before && before.status !== "APPROVED") {
+    if (before && before.status !== "APPROVED" && formData.get("overrideDiscord") !== "on") {
       await requireOnCasDiscord(
         registrationId,
         `/admin/leagues/${leagueSlug}/seasons/${seasonId}/roster/${registrationId}/edit`

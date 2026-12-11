@@ -30,6 +30,7 @@ import {
 import ProAmOverrideSelect from "@/components/ProAmOverrideSelect";
 import GdcToggle from "@/components/GdcToggle";
 import EligibleRound1Toggle from "@/components/EligibleRound1Toggle";
+import ApproveAnywayButton from "@/components/ApproveAnywayButton";
 import RegistrationDeleteButton from "@/components/RegistrationDeleteButton";
 import TableFilter from "@/components/TableFilter";
 import { SortableTableEnhancer } from "@/components/SortableTableEnhancer";
@@ -998,12 +999,11 @@ function RegistrationActions({
       {r.status === "PENDING" && (
         <>
           {block ? (
-            <span
-              className="cursor-not-allowed rounded border border-red-800/60 px-2 py-1 text-xs text-red-300"
-              title={`Cannot approve: the driver ${block}. Being on the CAS Discord is required.`}
-            >
-              Approve 🔒
-            </span>
+            <ApproveAnywayButton
+              registrationId={r.id}
+              driverName={`${r.user.firstName ?? ""} ${r.user.lastName ?? ""}`.trim() || "this driver"}
+              reason={block}
+            />
           ) : (
             <form action={approveRegistration.bind(null, r.id)}>
               <SubmitWithSpinner

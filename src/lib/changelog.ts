@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.80.2",
+    date: "2026-12-11",
+    changes: [
+      "Admin roster: a driver who is not on the CAS Discord can still be approved on purpose. Instead of the locked Approve button there is \"Approve anyway ⚠\", which asks first (e.g. the Discord DM cannot reach him but he is already invited in iRacing). The edit page has the same option as a checkbox. The normal Approve stays blocked.",
+    ],
+  },
+  {
     version: "2.80.1",
     date: "2026-12-10",
     changes: [

@@ -143,6 +143,15 @@ export default async function EditRegistrationPage({
             <option value="WITHDRAWN">Withdrawn</option>
           </select>
         </label>
+        {registration.status !== "APPROVED" && (
+          <label className="flex items-start gap-2 text-xs text-amber-200">
+            <input type="checkbox" name="overrideDiscord" className="mt-0.5" />
+            <span>
+              Approve even though the driver is not on the CAS Discord (e.g. DM cannot reach
+              him, already invited in iRacing).
+            </span>
+          </label>
+        )}
 
         <label className="block">
           <span className="mb-1 block text-sm text-zinc-300">Start number</span>
