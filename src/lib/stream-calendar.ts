@@ -40,6 +40,22 @@ export function streamerTwitchUrl(streamer: string | null | undefined): string |
 }
 export const STREAM_VALUES: readonly string[] = [...STREAMERS, STREAM_OPEN];
 
+/**
+ * When the AI stream goes live on a race day, per league (Thomas, 2026-12-11:
+ * the AI streams of SFL and CC always start at 19:45, not at the 19:00 race
+ * time). Leagues not listed / human streamers = the race time.
+ */
+export const AI_STREAMER = "AI-Streamer";
+export const AI_STREAM_START: Record<string, string> = {
+  "cas-sfl-cup": "19:45",
+  "cas-combined-cup": "19:45",
+};
+
+/** The time shown in the calendar: the AI stream start, else the race time. */
+export function streamTimeOf(leagueSlug: string, streamer: string, raceTime: string): string {
+  return (streamer === AI_STREAMER && AI_STREAM_START[leagueSlug]) || raceTime;
+}
+
 /** The leagues being streamed, in table order. */
 export const STREAM_LEAGUES = [
   { slug: "cas-gt3-wct", name: "GT3 WCT" },
@@ -247,17 +263,22 @@ export function buildStreamCalendar(
     if ((lastRealDate.get(r.leagueSlug) ?? "") < date) {
       lastRealDate.set(r.leagueSlug, date);
     }
+    const streamer =
+      overrides.get(roundStreamKey(r.id)) ??
+      overrides.get(slotStreamKey(r.leagueSlug, date)) ??
+      planned.get(`${r.leagueSlug}|${date}`)?.[3] ??
+      STREAM_OPEN;
     races.push({
       key: roundStreamKey(r.id),
       leagueSlug: r.leagueSlug,
       date,
-      time: `${pad(r.startsAt.getHours())}:${pad(r.startsAt.getMinutes())}`,
+      time: streamTimeOf(
+        r.leagueSlug,
+        streamer,
+        `${pad(r.startsAt.getHours())}:${pad(r.startsAt.getMinutes())}`
+      ),
       title: r.track || r.name,
-      streamer:
-        overrides.get(roundStreamKey(r.id)) ??
-        overrides.get(slotStreamKey(r.leagueSlug, date)) ??
-        planned.get(`${r.leagueSlug}|${date}`)?.[3] ??
-        STREAM_OPEN,
+      streamer,
       planned: false,
       href: `/admin/leagues/${r.leagueSlug}/seasons/${r.seasonId}/rounds/${r.id}`,
       publicHref: `/leagues/${r.leagueSlug}/seasons/${r.seasonId}/rounds/${r.id}`,
@@ -269,13 +290,14 @@ export function buildStreamCalendar(
   for (const [slug, date, time, streamer, isPlanned] of STREAM_PLAN) {
     if (!isPlanned || (lastRealDate.get(slug) ?? "") >= date) continue;
     const key = slotStreamKey(slug, date);
+    const who = overrides.get(key) ?? streamer;
     races.push({
       key,
       leagueSlug: slug,
       date,
-      time,
+      time: streamTimeOf(slug, who, time),
       title: "Next season (date assumed)",
-      streamer: overrides.get(key) ?? streamer,
+      streamer: who,
       planned: true,
       href: null,
       publicHref: null,

@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.80.4",
+    date: "2026-12-11",
+    changes: [
+      "Stream calendar and next-race banner: AI streams of the SFL Cup and the Combined Cup show their real start, 19:45, instead of the 19:00 race time.",
+    ],
+  },
+  {
     version: "2.80.3",
     date: "2026-12-11",
     changes: [

@@ -17,7 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { liveSeasonFilter } from "@/lib/season-visibility";
 import { LEAGUE_TIME_ZONE, reinterpretLocalAsZone } from "@/lib/match-stream";
 import { calendarStreamerOf, resolveStreamTwitchUrl } from "@/lib/stream-twitch-url";
-import { STREAMERS } from "@/lib/stream-calendar";
+import { AI_STREAMER, AI_STREAM_START, STREAMERS } from "@/lib/stream-calendar";
 
 export type NextRaceBannerData = {
   href: string;
@@ -86,7 +86,14 @@ async function load(): Promise<NextRaceBannerData | null> {
   if (ann || isCalendarStreamer) {
     const url = await resolveStreamTwitchUrl(r, ann?.twitchUrl);
     if (url) {
-      const at = ann?.streamAt ?? null;
+      let at = ann?.streamAt ?? null;
+      // AI stream without an announcement time: its fixed start (SFL / CC 19:45)
+      const aiStart = streamer === AI_STREAMER ? AI_STREAM_START[league.slug] : undefined;
+      if (!at && aiStart) {
+        const [h, m] = aiStart.split(":").map(Number);
+        at = new Date(r.startsAt);
+        at.setHours(h, m, 0, 0);
+      }
       stream = {
         url,
         streamer: isCalendarStreamer ? streamer : null,
