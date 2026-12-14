@@ -24,7 +24,8 @@ export function NextRaceBanner({ data }: { data: NextRaceBannerData | null }) {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
-  if (!data || pathname.startsWith("/stint-planner")) return null;
+  // /me (the app start screen) shows the next race and the live stream itself.
+  if (!data || pathname.startsWith("/stint-planner") || pathname === "/me") return null;
 
   const start = Date.parse(data.startIso);
   const end = Date.parse(data.endIso);
@@ -34,7 +35,7 @@ export function NextRaceBanner({ data }: { data: NextRaceBannerData | null }) {
   return (
     <div className="border-b border-zinc-800 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 text-sm sm:px-6">
-        <Link href={data.href} className="flex min-w-0 flex-1 items-center gap-2 hover:text-[#ff6b35]">
+        <Link href={data.href} className="flex min-w-0 basis-full items-center gap-2 hover:text-[#ff6b35] sm:basis-0 sm:flex-1">
           {data.leagueLogoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={data.leagueLogoUrl} alt="" className="h-6 w-6 shrink-0 object-contain" />

@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.81.1",
+    date: "2026-12-14",
+    changes: [
+      "Phones: the Twitch stream button in the next-race strip sits on its own line instead of squeezing the race text next to it. On Mein CAS the strip is hidden — the screen shows the next race and the live stream itself.",
+    ],
+  },
+  {
     version: "2.81.0",
     date: "2026-12-14",
     changes: [
