@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "CAS League",
     description:
       "Standings, results, RSVP and race notifications for the CAS iRacing leagues.",
-    start_url: "/?source=app",
+    start_url: "/me?source=app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
@@ -26,6 +26,8 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
+      { name: "Mein CAS", url: "/me" },
+      { name: "CAS Rating", url: "/rating" },
       { name: "Calendar", url: "/calendar" },
       { name: "Streams", url: "/streams" },
       { name: "My notifications", url: "/profile#notifications" },

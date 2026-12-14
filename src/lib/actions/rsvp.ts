@@ -48,6 +48,7 @@ export async function submitRsvpAction(formData: FormData): Promise<void> {
     );
   }
 
+  revalidatePath("/me");
   // Refresh the Discord embed after the response — keeps the user-facing
   // submit fast and the embed in sync.
   after(async () => {
@@ -80,6 +81,7 @@ export async function toggleDeclineAction(formData: FormData): Promise<void> {
     source: "WEBSITE",
     skipRefresh: true,
   });
+  revalidatePath("/me");
 
   const round = await prisma.round.findUnique({
     where: { id: roundId },

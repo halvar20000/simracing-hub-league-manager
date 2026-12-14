@@ -19,6 +19,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.81.0",
+    date: "2026-12-14",
+    changes: [
+      "New \"Mein CAS\" screen (/me), the start screen of the phone app: your CAS Rating with your ranking place and trend, your next race with countdown, car and start number and a one-tap RSVP, your positions in every running championship, your last result with its CR points, everything waiting for you (open report window, iRacing invitation, pending registration, RSVP, waiting list) and a banner while a CAS stream is live. German by default, English via the DE/EN switch.",
+      "Phone tab bar: Mein CAS · Rennen · CR · Streams · Mehr. The new \"Mehr\" page collects everything else (leagues, Hall of Fame, my registrations and reports, profile, notifications, app install).",
+      "The installed app now opens on Mein CAS instead of the general home page.",
+    ],
+  },
+  {
     version: "2.80.4",
     date: "2026-12-11",
     changes: [

@@ -5,7 +5,9 @@ import Footer from "@/components/footer";
 import ContactFab from "@/components/ContactFab";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import MobileTabBar from "@/components/MobileTabBar";
-import { auth } from "@/auth";
+import { cookies } from "next/headers";
+import { CR_LANG_COOKIE, parseCrLang } from "@/lib/i18n/cas-rating";
+import { MY_CAS_DICTS } from "@/lib/i18n/my-cas";
 import { NextRaceBanner } from "@/components/NextRaceBanner";
 import { getNextRaceBanner } from "@/lib/next-race-banner";
 import "./globals.css";
@@ -72,7 +74,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [session, nextRace] = await Promise.all([auth(), getNextRaceBanner()]);
+  const [nextRace, jar] = await Promise.all([getNextRaceBanner(), cookies()]);
+  const tabT = MY_CAS_DICTS[parseCrLang(jar.get(CR_LANG_COOKIE)?.value)];
   return (
     <html lang="en" className="dark">
       <body
@@ -86,7 +89,9 @@ export default async function RootLayout({
         </main>
         <Footer />
         <ContactFab />
-        <MobileTabBar signedIn={!!session?.user} />
+        <MobileTabBar
+          labels={{ home: tabT.tabHome, races: tabT.tabRaces, cr: tabT.tabCr, streams: tabT.tabStreams, more: tabT.tabMore }}
+        />
         <ServiceWorkerRegister />
       </body>
     </html>

@@ -7,15 +7,16 @@ import { usePathname } from "next/navigation";
  * App-style bottom tab bar on phones (hidden from lg up, where the full nav
  * row fits). Respects the iPhone home-indicator inset (viewport-fit=cover).
  */
-const TABS = [
-  { href: "/", label: "Home", match: (p: string) => p === "/", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "/leagues", label: "Leagues", match: (p: string) => p.startsWith("/leagues"), icon: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" },
-  { href: "/calendar", label: "Calendar", match: (p: string) => p.startsWith("/calendar"), icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
-  { href: "/streams", label: "Streams", match: (p: string) => p.startsWith("/streams"), icon: "M4 5h16v11H4zM10 9l4 2.5-4 2.5zM8 20h8" },
-  { href: "/profile", label: "Me", match: (p: string) => ["/profile", "/rating", "/registrations", "/reports", "/dashboard"].some((x) => p.startsWith(x)), icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" },
+type Tab = { href: string; key: "home" | "races" | "cr" | "streams" | "more"; match: (p: string) => boolean; icon: string };
+const TABS: Tab[] = [
+  { href: "/me", key: "home", match: (p) => p === "/me" || p === "/", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { href: "/calendar", key: "races", match: (p) => p.startsWith("/calendar") || p.startsWith("/leagues"), icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
+  { href: "/cas-rating/ranking", key: "cr", match: (p) => p.startsWith("/cas-rating") || p.startsWith("/rating"), icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
+  { href: "/streams", key: "streams", match: (p) => p.startsWith("/streams"), icon: "M4 5h16v11H4zM10 9l4 2.5-4 2.5zM8 20h8" },
+  { href: "/more", key: "more", match: (p) => ["/more", "/profile", "/registrations", "/reports", "/app", "/hall-of-fame"].some((x) => p.startsWith(x)), icon: "M4 7h16M4 12h16M4 17h16" },
 ];
 
-export default function MobileTabBar({ signedIn }: { signedIn: boolean }) {
+export default function MobileTabBar({ labels }: { labels: Record<Tab["key"], string> }) {
   const pathname = usePathname() ?? "/";
   return (
     <nav
@@ -24,7 +25,7 @@ export default function MobileTabBar({ signedIn }: { signedIn: boolean }) {
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map((t) => {
-          const href = t.href === "/profile" && !signedIn ? "/dashboard" : t.href;
+          const href = t.href;
           const on = t.match(pathname);
           return (
             <li key={t.href}>
@@ -36,7 +37,7 @@ export default function MobileTabBar({ signedIn }: { signedIn: boolean }) {
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={t.icon} />
                 </svg>
-                {t.label}
+                {labels[t.key]}
               </Link>
             </li>
           );

@@ -85,6 +85,7 @@ export default async function Nav() {
   ];
   const accountLinks: { href: string; label: React.ReactNode }[] = session?.user
     ? [
+        { href: "/me", label: "My CAS" },
         { href: "/profile", label: "Profile" },
         ...(myCr != null ? [{ href: "/rating", label: crT.badgeTitle }] : []),
         { href: "/registrations", label: "My Registrations" },
