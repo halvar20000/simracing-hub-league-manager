@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.81.3",
+    date: "2026-12-15",
+    changes: [
+      "iPhone app: signing in now works in the app installed on the home screen. iOS kept the Discord login in Safari, so the app stayed signed out. Now the app opens a window where you sign in with Discord and confirm a short code; the app then signs itself in. If no window opens, go to league.simracing-hub.com/app-login in Safari and enter the code shown in the app.",
+    ],
+  },
+  {
     version: "2.81.2",
     date: "2026-12-15",
     changes: [
