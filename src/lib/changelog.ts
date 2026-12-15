@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.81.2",
+    date: "2026-12-15",
+    changes: [
+      "CAS Rating, GT3 WCT: the place points now come from your position within your own driver class (Pro or Am), no longer from the overall result — an Am driver finishing P3 in Am is scored as P3 of the Am field. Drivers not yet classified keep their overall place. Applies to all counting WCT races, so ratings were recalculated.",
+    ],
+  },
+  {
     version: "2.81.1",
     date: "2026-12-14",
     changes: [

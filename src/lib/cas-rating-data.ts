@@ -85,6 +85,7 @@ export async function loadCasRatingInput(
       id: true,
       status: true,
       isMulticlass: true,
+      proAmEnabled: true,
       teamRegistration: true,
       league: { select: { slug: true, name: true } },
       // A round marked "not scored" (pre-race) never counts: no race, no no-show,
@@ -129,7 +130,7 @@ export async function loadCasRatingInput(
         finishStatus: true,
         incidents: true,
         lapsCompleted: true,
-        registration: { select: { userId: true, carClassId: true } },
+        registration: { select: { userId: true, carClassId: true, proAmClass: true } },
       },
     }),
     prisma.teamResult.findMany({
@@ -225,40 +226,76 @@ export async function loadCasRatingInput(
 
   // ---- results -------------------------------------------------------------
   const results: CrResult[] = [];
-  // Solo seasons: RaceResult, class field on multiclass seasons.
+  // Solo seasons: RaceResult, class field on multiclass seasons. Pro/Am seasons
+  // (GT3 WCT) rank Pro and Am drivers within their own driver class — a P10
+  // overall that is P3 in Am is scored as P3 of the Am field. A driver without a
+  // class (intro guest) is ranked against the whole field.
   const soloByRace = new Map<string, typeof raceResults>();
   for (const r of raceResults) {
     const season = roundById.get(r.roundId)?.season;
     if (!season || season.teamRegistration) continue;
-    const cls = season.isMulticlass ? r.registration.carClassId ?? "" : "";
-    const k = `${raceKeyOf(r.roundId, r.raceNumber)}|${cls}`;
+    const k = raceKeyOf(r.roundId, r.raceNumber);
     const list = soloByRace.get(k) ?? [];
     list.push(r);
     soloByRace.set(k, list);
   }
-  for (const [k, rows] of soloByRace) {
-    const raceKey = k.split("|")[0];
-    const multiclass = roundById.get(rows[0].roundId)!.season.isMulticlass;
-    const field = rows.map((r) => ({
-      r,
-      pos: (multiclass ? r.classPosition : null) ?? r.finishPosition,
-      status: r.finishStatus as Status,
-    }));
+  const pushSolo = (raceKey: string, field: { r: (typeof raceResults)[number]; pos: number; status: Status }[]) => {
     const rank = rankField(field);
-    const size = rank.size;
     for (const f of field) {
       if (f.status === "DNS") continue;
       results.push({
         raceKey,
         userId: f.r.registration.userId,
         position: rank.get(f)!,
-        fieldSize: size,
+        fieldSize: rank.size,
         status: f.status,
         incidents: f.r.incidents,
         laps: f.r.lapsCompleted,
         penalty: 0,
       });
     }
+  };
+  for (const [raceKey, rows] of soloByRace) {
+    const season = roundById.get(rows[0].roundId)!.season;
+    if (season.proAmEnabled) {
+      const overall = rows.map((r) => ({ r, pos: r.finishPosition, status: r.finishStatus as Status }));
+      const byClass = new Map<string, typeof overall>();
+      for (const f of overall) {
+        const cls = f.r.registration.proAmClass;
+        if (!cls) continue;
+        byClass.set(cls, [...(byClass.get(cls) ?? []), f]);
+      }
+      for (const field of byClass.values()) pushSolo(raceKey, field);
+      const rankAll = rankField(overall);
+      for (const f of overall) {
+        if (f.r.registration.proAmClass || f.status === "DNS") continue;
+        results.push({
+          raceKey,
+          userId: f.r.registration.userId,
+          position: rankAll.get(f)!,
+          fieldSize: rankAll.size,
+          status: f.status,
+          incidents: f.r.incidents,
+          laps: f.r.lapsCompleted,
+          penalty: 0,
+        });
+      }
+      continue;
+    }
+    const byClass = new Map<string, typeof rows>();
+    for (const r of rows) {
+      const cls = season.isMulticlass ? r.registration.carClassId ?? "" : "";
+      byClass.set(cls, [...(byClass.get(cls) ?? []), r]);
+    }
+    for (const list of byClass.values())
+      pushSolo(
+        raceKey,
+        list.map((r) => ({
+          r,
+          pos: (season.isMulticlass ? r.classPosition : null) ?? r.finishPosition,
+          status: r.finishStatus as Status,
+        }))
+      );
   }
   // Team seasons (IEC): the car's class position, the driver's own incidents;
   // only who drove a stint.

@@ -12,6 +12,11 @@ const SPECIAL_CASES_EN: [string, string, string][] = [
     "each race counts on its own (a round with 2 races = 2 races)",
   ],
   [
+    "GT3 WCT (Pro/Am)",
+    "place within your own driver class (Pro or Am), not overall; not yet classified: overall place",
+    "driven",
+  ],
+  [
     "IEC (team races)",
     "class position of the car, your own incidents; only if you drove a stint",
     "driven if at least one stint",
