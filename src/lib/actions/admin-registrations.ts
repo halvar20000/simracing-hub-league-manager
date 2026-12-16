@@ -596,6 +596,7 @@ export async function setRegistrationEligibleRound1(formData: FormData) {
   revalidatePath(
     `/admin/leagues/${reg.season.league.slug}/seasons/${reg.seasonId}/roster`
   );
+  revalidatePath(`/leagues/${reg.season.league.slug}/seasons/${reg.seasonId}/roster`);
 }
 
 export async function applyProAmToTargetSeason(formData: FormData) {

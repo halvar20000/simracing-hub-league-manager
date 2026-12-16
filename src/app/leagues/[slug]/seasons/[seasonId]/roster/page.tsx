@@ -388,6 +388,37 @@ export default async function PublicSeasonRoster({
   const capInfo = await getSeasonCapInfo(seasonId);
   const waitlist = capInfo.enabled ? await getWaitlist(seasonId) : [];
   const gridRegistrations = registrations.filter((r) => r.waitlistedAt == null);
+  // GT3 WCT: only drivers who took part in a classification event may start
+  // Round 1 (admin flag eligibleRound1, roster column "Eligible R1"). Shown
+  // publicly until R1 is completed — and only once the admins have started
+  // ticking the flag this season (default is false for everyone, so before
+  // that the whole grid would read "not eligible").
+  const round1 =
+    season.league.slug === "cas-gt3-wct"
+      ? await prisma.round.findFirst({
+          where: { seasonId, roundNumber: 1 },
+          select: { id: true, status: true },
+        })
+      : null;
+  const showR1Gate =
+    !!round1 &&
+    round1.status !== "COMPLETED" &&
+    registrations.some((r) => r.status === "APPROVED" && r.eligibleRound1);
+  const notEligibleR1 = showR1Gate
+    ? gridRegistrations.filter((r) => r.status === "APPROVED" && !r.eligibleRound1 && !r.retiredAt)
+    : [];
+  const eligibleById = new Map(registrations.map((r) => [r.id, r.eligibleRound1]));
+  const r1FillIns =
+    showR1Gate && round1
+      ? new Map(
+          (
+            await prisma.roundFillIn.findMany({
+              where: { roundId: round1.id },
+              select: { registrationId: true, acceptedAt: true },
+            })
+          ).map((f) => [f.registrationId, f.acceptedAt != null])
+        )
+      : new Map<string, boolean>();
   const fmtWaitDate = (d: Date) =>
     d.toLocaleDateString("en-GB", {
       day: "2-digit",
@@ -438,6 +469,18 @@ export default async function PublicSeasonRoster({
           </div>
         </div>
       </div>
+
+      {notEligibleR1.length > 0 && (
+        <div className="rounded border border-red-900/60 bg-red-950/30 p-3 text-sm text-red-200">
+          <b>Round 1:</b> {notEligibleR1.length}{" "}
+          {notEligibleR1.length === 1 ? "driver is" : "drivers are"} not eligible to start Round 1 — they did not
+          take part in one of the classification events. They may race from Round 2 on. Their Round 1 places go to the
+          waiting list in registration order.
+          <div className="mt-1 text-xs text-red-300/80">
+            {notEligibleR1.map((r) => `${r.user.firstName ?? ""} ${r.user.lastName ?? ""}`.trim()).join(" · ")}
+          </div>
+        </div>
+      )}
 
       {gridRegistrations.length === 0 ? (
         <p className="rounded border border-zinc-800 bg-zinc-900 p-4 text-sm text-zinc-400">
@@ -579,6 +622,14 @@ export default async function PublicSeasonRoster({
                           </span>
                         )}
                       </div>
+                      {showR1Gate && r.status === "APPROVED" && !r.eligibleRound1 && !r.retiredAt && (
+                        <div
+                          className="mt-0.5 inline-block rounded bg-red-950 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-300"
+                          title="No classification event driven — may not start Round 1, eligible from Round 2"
+                        >
+                          Not eligible for R1
+                        </div>
+                      )}
                       {r.status === "PENDING" && (
                         <div className="mt-0.5 inline-block rounded bg-amber-900/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-200">
                           Pending
@@ -665,6 +716,16 @@ export default async function PublicSeasonRoster({
                     </td>
                     <td className="px-4 py-2 font-medium text-zinc-100">
                       {w.name ?? "—"}
+                      {showR1Gate && r1FillIns.has(w.registrationId) && (
+                        <span className="ml-2 rounded bg-emerald-950 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+                          {r1FillIns.get(w.registrationId) ? "Starts R1" : "R1 place offered"}
+                        </span>
+                      )}
+                      {showR1Gate && !r1FillIns.has(w.registrationId) && eligibleById.get(w.registrationId) === false && (
+                        <span className="ml-2 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                          Not eligible for R1
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-2 text-zinc-400 tabular-nums">
                       {fmtWaitDate(w.registeredAt)}

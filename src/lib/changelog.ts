@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.81.4",
+    date: "2026-12-16",
+    changes: [
+      "GT3 WCT roster: until Round 1 has been raced, drivers who may not start Round 1 (no classification event driven) are marked \"Not eligible for R1\", with a note above the table listing them. On the waiting list, drivers who got a Round 1 place show \"R1 place offered\" / \"Starts R1\". The marks appear once the admins have set the Eligible R1 flag in the admin roster.",
+    ],
+  },
+  {
     version: "2.81.3",
     date: "2026-12-15",
     changes: [
