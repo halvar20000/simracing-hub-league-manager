@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.81.5",
+    date: "2026-12-16",
+    changes: [
+      "iCASControl start ban: CLS now tells iCASControl which drivers may not start the race (GT3 WCT Round 1: \"Eligible R1\" not set). iCASControl removes them from the iRacing session as soon as they join, practice included.",
+    ],
+  },
+  {
     version: "2.81.4",
     date: "2026-12-16",
     changes: [
