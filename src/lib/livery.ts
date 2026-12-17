@@ -15,10 +15,20 @@
  *   livery:worker        {seen, version} heartbeat
  *   livery:worker-token  sha256 of the worker token
  *
+ * Non-Team liveries (2026-12-17): the same CTP cars (only the Pro/Am ones, GT3)
+ * in colour variants for drivers outside the team — no CAS TECH Performance
+ * (build.py covers the graphics baked into the CTP files, car.json
+ * "nonteam_flaechen"). Each variant has its own design:
+ *   livery:nt:variants       {list: [{id, name, created}]}
+ *   livery:nt:design:<id>    the variant's design (same shape as livery:design)
+ *   livery:nt:cars:<id>      CarsInfo of the variant's last build (drive = its folder)
+ * One job slot for both lines; a Non-Team job carries `variant: {id, name}`.
+ *
  * Plain util — no "use server" (imported by the API route AND the actions).
  */
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { TEAM_ONLY_LOGO } from "@/lib/livery-shared";
 
 export const K = {
   design: "livery:design",
@@ -26,7 +36,26 @@ export const K = {
   job: "livery:job",
   worker: "livery:worker",
   token: "livery:worker-token",
+  ntVariants: "livery:nt:variants",
+  ntDesign: (id: string) => `livery:nt:design:${id}`,
+  ntCars: (id: string) => `livery:nt:cars:${id}`,
 } as const;
+
+export type NtVariant = { id: string; name: string; created: number };
+export type NtVariants = { list: NtVariant[] };
+export const NT_ID_RE = /^[a-z0-9]{4,24}$/;
+export { NT_SPONSOR_ROLE, TEAM_ONLY_LOGO } from "@/lib/livery-shared";
+
+/** starting design of a new variant: a copy, with the team sponsor swapped out */
+export function seedVariantDesign(from: Design): Design {
+  const d = structuredClone(from);
+  for (const [role, logo] of Object.entries(d.logorollen)) {
+    if (logo === TEAM_ONLY_LOGO) {
+      d.logorollen[role] = "CAS League" in d.logos ? "CAS League" : Object.keys(d.logos).find((n) => n !== TEAM_ONLY_LOGO) ?? logo;
+    }
+  }
+  return d;
+}
 
 export type Design = {
   farben: Record<string, string>;
@@ -50,6 +79,7 @@ export type Job = {
   state: "queued" | "running" | "done" | "error";
   log: string[];
   by: string;
+  variant?: { id: string; name: string };
   created: number;
   started?: number;
   ended?: number;
@@ -95,7 +125,7 @@ export async function workerTokenOk(header: string | null): Promise<boolean> {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-const NAME_RE = /^[\w äöüÄÖÜß.+&()-]{1,40}$/;
+export const NAME_RE = /^[\w äöüÄÖÜß.+&()-]{1,40}$/;
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 
 /**

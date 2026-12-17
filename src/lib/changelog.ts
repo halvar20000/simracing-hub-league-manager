@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.82.0",
+    date: "2026-12-17",
+    changes: [
+      "Admin liveries: new Non-Team switch next to the CTP team liveries. Admins create colour variants of the GT3 cars for drivers outside the team (with the Pro/Am number box, without CAS TECH Performance), each with its own colours and logos, built on the same build server into Google Drive (Non-Team/<variant>).",
+    ],
+  },
+  {
     version: "2.81.5",
     date: "2026-12-16",
     changes: [

@@ -5,13 +5,13 @@
  *                             a queued job is handed out once (state → running)
  *   POST /api/livery/worker   JSON, one of:
  *        {seed: {design, cars, hilfe, drive}}      first contact: the Unraid's design
- *        {cars: {cars, hilfe, drive}}              car list / previews after a build
+ *        {cars: {cars, hilfe, drive}[, variant]}   car list / previews after a build (variant = Non-Team id)
  *        {job: {id, state, log}}                   progress / result of the job
  *
  * Auth: `Authorization: Bearer <worker token>` (made on /admin/lackierungen).
  */
 import { NextRequest, NextResponse } from "next/server";
-import { K, getJson, setJson, workerTokenOk, type Design, type Job, type CarsInfo } from "@/lib/livery";
+import { K, NT_ID_RE, getJson, setJson, workerTokenOk, type Design, type Job, type CarsInfo, type NtVariants } from "@/lib/livery";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,7 +27,13 @@ export async function GET(req: NextRequest) {
   await setJson(K.worker, { seen: Date.now(), version: req.nextUrl.searchParams.get("v") ?? undefined });
   const design = await getJson<Design>(K.design);
   let job = await getJson<Job>(K.job);
-  if (job?.state === "queued") {
+  // a worker before v2 knows no variants and would build one into the TEAM files
+  const ver = Number(req.nextUrl.searchParams.get("v") ?? "1") || 1;
+  if (job?.state === "queued" && job.variant && ver < 2) {
+    const note = "Bau-Server ist zu alt für Non-Team (cls_worker.py auf dem Unraid aktualisieren und neu starten)";
+    if (job.log[job.log.length - 1] !== note) await setJson(K.job, { ...job, log: [...job.log, note] });
+    job = null;
+  } else if (job?.state === "queued") {
     job = { ...job, state: "running", started: Date.now(), log: ["Bau-Server hat den Auftrag übernommen"] };
     await setJson(K.job, job);
   } else {
@@ -54,7 +60,14 @@ export async function POST(req: NextRequest) {
     await setJson(K.cars, { cars: s.cars ?? [], hilfe: s.hilfe ?? {}, drive: s.drive });
   }
   if (body.cars && typeof body.cars === "object") {
-    await setJson(K.cars, body.cars);
+    if (body.variant !== undefined) {
+      // Non-Team variant build: only for a variant that still exists
+      const id = String(body.variant);
+      const known = NT_ID_RE.test(id) && (await getJson<NtVariants>(K.ntVariants))?.list.some((v) => v.id === id);
+      if (known) await setJson(K.ntCars(id), body.cars);
+    } else {
+      await setJson(K.cars, body.cars);
+    }
   }
   if (body.job && typeof body.job === "object") {
     const u = body.job as Partial<Job>;

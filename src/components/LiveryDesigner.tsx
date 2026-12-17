@@ -8,7 +8,8 @@ import {
   startLiveryBuild,
   uploadLiveryLogo,
 } from "@/lib/actions/livery";
-import type { Design, Job, LiveryCar } from "@/lib/livery";
+import type { Design, Job, LiveryCar, NtVariant } from "@/lib/livery";
+import { NT_SPONSOR_ROLE, TEAM_ONLY_LOGO } from "@/lib/livery-shared";
 
 type Props = {
   design: Design | null;
@@ -17,15 +18,19 @@ type Props = {
   job: (Omit<Job, "design"> & { design?: undefined }) | null;
   worker: { online: boolean; seen: number; hasToken: boolean };
   now: number;
+  /** Non-Team variant being edited; null/undefined = the team (CTP) design */
+  variant?: NtVariant | null;
 };
 
-const SEL_KEY = "cls_livery_sel";
+const SEL_KEY = "cls_livery_sel"; // + ":nt" for the Non-Team line
 const box = "rounded-lg border border-zinc-800 bg-zinc-900/60 p-4";
 const btn = "rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 disabled:opacity-50";
 const btnMain = "rounded-md bg-orange-500 px-4 py-2 text-sm font-bold text-zinc-950 hover:bg-orange-400 disabled:opacity-50";
 const input = "rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 text-sm";
 
-export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }: Props) {
+export default function LiveryDesigner({ design, cars, hilfe, job, worker, now, variant }: Props) {
+  const vid = variant?.id ?? null;
+  const selKey = vid ? SEL_KEY + ":nt" : SEL_KEY;
   const router = useRouter();
   const [D, setD] = useState<Design | null>(design);
   const [dirty, setDirty] = useState(false);
@@ -39,7 +44,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
   // remembered car selection (per browser)
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem(SEL_KEY) ?? "null");
+      const s = JSON.parse(localStorage.getItem(selKey) ?? "null");
       if (Array.isArray(s)) setSel(new Set(s.filter((k: string) => cars.some((c) => c.key === k))));
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -47,7 +52,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
   const keepSel = (s: Set<string>) => {
     setSel(s);
     try {
-      localStorage.setItem(SEL_KEY, JSON.stringify([...s]));
+      localStorage.setItem(selKey, JSON.stringify([...s]));
     } catch {}
   };
 
@@ -87,7 +92,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
 
   const save = () =>
     start(async () => {
-      const r = await saveLiveryDesign(D);
+      const r = await saveLiveryDesign(D, vid);
       if (!r.ok) return show(r.error ?? "Fehler", true);
       setDirty(false);
       show("Gespeichert");
@@ -96,7 +101,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
   const build = () =>
     start(async () => {
       if (!sel.size) return show("Kein Auto angehakt", true);
-      const r = await startLiveryBuild(D, [...sel]);
+      const r = await startLiveryBuild(D, [...sel], vid);
       if (!r.ok) return show(r.error ?? "Fehler", true);
       setDirty(false);
       show(worker.online ? "Bau gestartet …" : "Auftrag gespeichert – der Bau-Server ist gerade nicht erreichbar, er baut, sobald er wieder da ist.");
@@ -105,7 +110,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
   const upload = (form: HTMLFormElement) =>
     start(async () => {
       if (dirty) {
-        const s = await saveLiveryDesign(D);
+        const s = await saveLiveryDesign(D, vid);
         if (!s.ok) return show(s.error ?? "Fehler", true);
         setDirty(false);
       }
@@ -116,6 +121,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
       router.refresh();
     });
 
+  const teamLogoLeft = !!vid && Object.values(D.logorollen).includes(TEAM_ONLY_LOGO);
   const colorNames = Object.keys(D.farben);
   const logoNames = Object.keys(D.logos);
 
@@ -128,7 +134,9 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
         <button className={btnMain} disabled={pending || busy} onClick={build}>
           Speichern &amp; {sel.size} Auto{sel.size === 1 ? "" : "s"} bauen
         </button>
+        {vid && <span className="text-sm font-semibold text-orange-300">Non-Team: {variant!.name}</span>}
         {dirty && <span className="text-xs text-amber-400">ungespeicherte Änderungen</span>}
+        {teamLogoLeft && <span className="text-xs text-red-400">Achtung: „{TEAM_ONLY_LOGO}“ ist noch auf einem Logo-Platz</span>}
         {msg && <span className={`text-sm ${msg.err ? "text-red-400" : "text-emerald-400"}`}>{msg.text}</span>}
       </div>
 
@@ -161,7 +169,10 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
                   <option key={n}>{n}</option>
                 ))}
               </select>
-              <span className="text-xs text-zinc-500">{hilfe[r]}</span>
+              <span className="text-xs text-zinc-500">
+                {hilfe[r]}
+                {vid && r === NT_SPONSOR_ROLE ? " + Heckflügel/Banner, wo bei CTP fest CAS TECH steht" : ""}
+              </span>
             </div>
           ))}
         </section>
@@ -217,6 +228,7 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
               upload(e.currentTarget);
             }}
           >
+            <input type="hidden" name="variant" value={vid ?? ""} />
             <input className={input} name="name" placeholder="Name des Logos" required />
             <input name="file" type="file" accept="image/png" required className="text-sm" />
             <button className={btn} disabled={pending}>
@@ -230,7 +242,10 @@ export default function LiveryDesigner({ design, cars, hilfe, job, worker, now }
       <section className={box}>
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">Autos</h2>
-          <span className="text-xs text-zinc-500">Gebaut werden nur die angehakten (Farben und Logos gelten für alle).</span>
+          <span className="text-xs text-zinc-500">
+            Gebaut werden nur die angehakten (Farben und Logos gelten für alle).
+            {vid ? " Non-Team: nur die GT3-Autos mit Pro/Am." : ""}
+          </span>
           <button className={btn} onClick={() => keepSel(new Set(cars.map((c) => c.key)))}>
             Alle
           </button>
@@ -297,7 +312,8 @@ function JobBox({ job, now, online }: { job: NonNullable<Props["job"]>; now: num
   return (
     <div className="rounded-md bg-zinc-950 p-2 text-xs">
       <div className={job.state === "error" ? "text-red-400" : "text-zinc-300"}>
-        Letzter Bau ({job.cars.length} Auto{job.cars.length === 1 ? "" : "s"}, von {job.by}): {label}
+        Letzter Bau ({job.variant ? `Non-Team „${job.variant.name}“, ` : "Team, "}
+        {job.cars.length} Auto{job.cars.length === 1 ? "" : "s"}, von {job.by}): {label}
       </div>
       <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap text-zinc-500">{job.log.join("\n")}</pre>
     </div>
