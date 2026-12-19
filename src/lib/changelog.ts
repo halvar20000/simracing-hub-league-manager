@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.83.0",
+    date: "2026-12-19",
+    changes: [
+      "Race Control for the drivers: iCASControl (the stewards' tool) can send its race control messages here (POST /api/race-control/message, CLS race-logger token of an admin or steward), and the new CAS Community SimHub plugin shows them on the drivers' dash / overlay / VR - messages to all, private messages and penalties for the driver's own car (GET /api/overlay/race-control?subsession=&car=&cust=). Kept in memory for 6 hours only.",
+    ],
+  },
+  {
     version: "2.82.2",
     date: "2026-12-19",
     changes: [
