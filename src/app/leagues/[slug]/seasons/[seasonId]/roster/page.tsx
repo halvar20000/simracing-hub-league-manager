@@ -702,11 +702,21 @@ export default async function PublicSeasonRoster({
                 <tr>
                   <th className="px-4 py-2 w-12">#</th>
                   <th className="px-4 py-2">Driver</th>
+                  <th className="px-4 py-2">Start #</th>
+                  <th className="px-4 py-2">iRacing ID</th>
+                  <th className="px-4 py-2">Team</th>
+                  {showClass && <th className="px-4 py-2">Class</th>}
+                  {showProAm && <th className="px-4 py-2">Pro/Am</th>}
+                  <th className="px-4 py-2">Car</th>
                   <th className="px-4 py-2">Registered</th>
                 </tr>
               </thead>
               <tbody>
-                {waitlist.map((w) => (
+                {waitlist.map((w) => {
+                  // the waitlisted registrations are in `registrations` too
+                  // (APPROVED, waitlistedAt set) - same columns as the grid
+                  const wr = registrations.find((r) => r.id === w.registrationId);
+                  return (
                   <tr
                     key={w.registrationId}
                     className="border-t border-zinc-800 hover:bg-zinc-900"
@@ -727,11 +737,18 @@ export default async function PublicSeasonRoster({
                         </span>
                       )}
                     </td>
+                    <td className="px-4 py-2 text-zinc-400">{wr?.startNumber ?? w.startNumber ?? "—"}</td>
+                    <td className="px-4 py-2 text-zinc-400">{wr?.user.iracingMemberId ?? "—"}</td>
+                    <td className="px-4 py-2 text-zinc-400">{wr?.team?.name ?? "Independent"}</td>
+                    {showClass && <td className="px-4 py-2 text-zinc-400">{wr?.carClass?.name ?? "—"}</td>}
+                    {showProAm && <td className="px-4 py-2 text-zinc-400">{wr?.proAmClass ?? "—"}</td>}
+                    <td className="px-4 py-2 text-zinc-400">{wr?.car?.name ?? "—"}</td>
                     <td className="px-4 py-2 text-zinc-400 tabular-nums">
                       {fmtWaitDate(w.registeredAt)}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
