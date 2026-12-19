@@ -9,7 +9,17 @@ import { prisma } from "@/lib/prisma";
 import { tokenFromRequest, userByRaceLoggerToken, displayName } from "@/lib/race-logger";
 import { getCasRatingCached } from "@/lib/cas-rating-data";
 import { crOf } from "@/lib/my-cas";
-import { round1 } from "@/lib/cas-rating";
+import {
+  round1,
+  CR_WINDOW,
+  CR_START,
+  CR_PLACE_MAX,
+  CR_CLEAN_MAX,
+  CR_CLEAN_PER_INCIDENT,
+  CR_W_PERFORMANCE,
+  CR_W_ATTENDANCE,
+  CR_ATT_RACES_FOR_90,
+} from "@/lib/cas-rating";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +28,30 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ ok: false, error: "Invalid or unknown token" }, { status: 401 });
   const u = await prisma.user.findUnique({ where: { id: user.id }, select: { iracingMemberId: true } });
   let cr = null;
+  let crLive = null;
   try {
     const { engine } = await getCasRatingCached(prisma);
-    const c = crOf(engine, user.id, new Date());
+    const now = new Date();
+    const c = crOf(engine, user.id, now);
+    // What the plugin needs to estimate the CR after the race being driven
+    // (same formula as cas-rating.ts: one more race at the front of the window).
+    const r = engine.rate(user.id, now);
+    crLive = {
+      rating: r.rating,
+      window: r.windowRaces.map((e) => ({ total: e.total, at: e.race.at.toISOString() })),
+      adjustments: r.adjustments.map((a) => ({ points: a.points, at: a.at.toISOString() })),
+      attendanceRaces: r.attendanceRaces,
+      k: {
+        window: CR_WINDOW,
+        start: CR_START,
+        placeMax: CR_PLACE_MAX,
+        cleanMax: CR_CLEAN_MAX,
+        cleanPerIncident: CR_CLEAN_PER_INCIDENT,
+        wPerformance: CR_W_PERFORMANCE,
+        wAttendance: CR_W_ATTENDANCE,
+        attRacesFor90: CR_ATT_RACES_FOR_90,
+      },
+    };
     cr = {
       rated: c._rated,
       rating: round1(c.rating),
@@ -35,7 +66,7 @@ export async function GET(req: NextRequest) {
     /* rating unavailable - the plugin shows the name only */
   }
   return NextResponse.json(
-    { ok: true, name: displayName(user), iracingId: u?.iracingMemberId ?? null, cr },
+    { ok: true, name: displayName(user), iracingId: u?.iracingMemberId ?? null, cr, crLive },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

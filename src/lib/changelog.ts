@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.88.0",
+    date: "2026-12-19",
+    changes: [
+      "SimHub plugin 0.5.0: the driver overlay shows your CAS Rating if the race ended now (and what one more incident costs) - /api/simhub/me sends the inputs of the CR formula.",
+    ],
+  },
+  {
     version: "2.87.0",
     date: "2026-12-19",
     changes: [
