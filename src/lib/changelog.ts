@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.82.2",
+    date: "2026-12-19",
+    changes: [
+      "Admin roster: the waiting-list box also shows start number, iRacing ID, team, Pro/Am class (or \"not rated\") and car.",
+    ],
+  },
+  {
     version: "2.82.1",
     date: "2026-12-19",
     changes: [

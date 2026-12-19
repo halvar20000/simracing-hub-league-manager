@@ -899,12 +899,20 @@ export default async function RosterPage({
                   <tr>
                     <th className="px-3 py-2 w-12">#</th>
                     <th className="px-3 py-2">Driver</th>
+                    <th className="px-3 py-2">Start #</th>
+                    <th className="px-3 py-2">iRacing ID</th>
+                    <th className="px-3 py-2">Team</th>
+                    {showClassColumn && <th className="px-3 py-2">Class</th>}
+                    {showProAmColumn && <th className="px-3 py-2">Pro/Am</th>}
+                    <th className="px-3 py-2">Car</th>
                     <th className="px-3 py-2">Registered</th>
                     <th className="px-3 py-2 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {waitlist.map((w) => (
+                  {waitlist.map((w) => {
+                    const wr = registrations.find((r) => r.id === w.registrationId);
+                    return (
                     <tr
                       key={w.registrationId}
                       className="border-t border-zinc-800 hover:bg-zinc-900/60"
@@ -920,6 +928,16 @@ export default async function RosterPage({
                           </div>
                         )}
                       </td>
+                      <td className="px-3 py-2 text-zinc-400">{wr?.startNumber ?? "—"}</td>
+                      <td className="px-3 py-2 text-zinc-400">{wr?.user.iracingMemberId ?? "—"}</td>
+                      <td className="px-3 py-2 text-zinc-400">{wr?.team?.name ?? "Independent"}</td>
+                      {showClassColumn && <td className="px-3 py-2 text-zinc-400">{wr?.carClass?.name ?? "—"}</td>}
+                      {showProAmColumn && (
+                        <td className={`px-3 py-2 ${wr?.proAmClass ? "text-zinc-400" : "text-amber-300"}`}>
+                          {wr?.proAmClass ?? "not rated"}
+                        </td>
+                      )}
+                      <td className="px-3 py-2 text-zinc-400">{wr?.car?.name ?? "—"}</td>
                       <td className="px-3 py-2 text-zinc-400 tabular-nums">
                         {fmtDateTime(w.registeredAt)}
                       </td>
@@ -941,7 +959,8 @@ export default async function RosterPage({
                         </form>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
