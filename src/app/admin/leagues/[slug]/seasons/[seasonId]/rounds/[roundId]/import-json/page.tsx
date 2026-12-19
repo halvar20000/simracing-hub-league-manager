@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
-import { importIracingJson } from "@/lib/actions/iracing-json-import";
+import { importIracingJson, importFromRaceLogs } from "@/lib/actions/iracing-json-import";
+import { loadRaceLogImport } from "@/lib/race-log-import";
 import { SubmitWithSpinner } from "@/components/SubmitWithSpinner";
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
     dq?: string;
     teams?: string;
     noTeam?: string;
+    fromlog?: string;
+    source?: string;
   }>;
 }
 
@@ -35,6 +38,12 @@ export default async function ImportIracingJsonPage({
   if (!round || round.season.league.slug !== slug) notFound();
 
   const action = importIracingJson.bind(null, slug, seasonId, roundId);
+  const logAction = importFromRaceLogs.bind(null, slug, seasonId, roundId);
+  const logCount = await prisma.raceLogUpload.count({ where: { roundId } });
+  // the preview downloads every log of the round - only when asked for
+  const prep = sp.fromlog && logCount > 0 ? await loadRaceLogImport(roundId, seasonId) : null;
+  const fmtLap = (ms: number | null) =>
+    ms === null ? "–" : `${Math.floor(ms / 60000)}:${((ms % 60000) / 1000).toFixed(3).padStart(6, "0")}`;
 
   // Parse summary
   const imported = sp.imported ? parseInt(sp.imported, 10) : null;
@@ -82,6 +91,7 @@ export default async function ImportIracingJsonPage({
       {imported != null && (
         <div className="space-y-3">
           <div className="rounded border border-emerald-800 bg-emerald-950 p-3 text-sm text-emerald-200">
+            {sp.source === "racelog" && <>From the race logs: </>}
             Imported <strong>{imported}</strong> result row
             {imported === 1 ? "" : "s"} across <strong>{races}</strong> race
             session{races === 1 ? "" : "s"}.
@@ -194,6 +204,118 @@ export default async function ImportIracingJsonPage({
           </p>
         </div>
       )}
+
+      <section className="space-y-3 rounded border border-sky-900 bg-sky-950/20 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Aus Race-Log übernehmen</h2>
+            <p className="text-sm text-zinc-400">
+              Build the result from the Race Logger logs uploaded to this round
+              ({logCount} log{logCount === 1 ? "" : "s"}) instead of the
+              eventresult JSON. Solo races only — team events need the JSON.
+            </p>
+          </div>
+          {logCount > 0 && !prep && (
+            <Link
+              href={`?fromlog=1`}
+              className="rounded border border-sky-700 px-3 py-1.5 text-sm text-sky-200 hover:bg-sky-900/40"
+            >
+              Preview from logs
+            </Link>
+          )}
+        </div>
+        {logCount === 0 && (
+          <p className="text-sm text-zinc-500">
+            No logs attached yet — drivers&apos; Race Loggers upload them; assign them on the
+            Race Center page.
+          </p>
+        )}
+        {prep && (
+          <div className="space-y-3">
+            {prep.blocking && (
+              <div className="rounded border border-red-800 bg-red-950 p-3 text-sm text-red-200">
+                {prep.blocking}
+              </div>
+            )}
+            {prep.warnings.length > 0 && (
+              <ul className="list-disc space-y-1 rounded border border-amber-800 bg-amber-950/40 p-3 pl-7 text-sm text-amber-200">
+                {prep.warnings.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            )}
+            {prep.races.map((r) => (
+              <div key={r.label} className="rounded border border-zinc-800">
+                <div className="flex flex-wrap justify-between gap-2 border-b border-zinc-800 px-3 py-2 text-sm">
+                  <span className="font-medium">{r.label}</span>
+                  <span className="text-zinc-500">
+                    {r.log.official ? "official" : "NOT official"} · {r.fileName} ({r.uploader})
+                    {r.candidates > 1 ? ` · best of ${r.candidates} logs` : ""}
+                  </span>
+                </div>
+                <table className="w-full text-xs">
+                  <thead className="text-zinc-500">
+                    <tr>
+                      <th className="px-2 py-1 text-left">Pos</th>
+                      <th className="px-2 py-1 text-left">#</th>
+                      <th className="px-2 py-1 text-left">Driver (log → CLS)</th>
+                      <th className="px-2 py-1 text-right">Grid</th>
+                      <th className="px-2 py-1 text-right">Laps</th>
+                      <th className="px-2 py-1 text-right">Best</th>
+                      <th className="px-2 py-1 text-right">Inc</th>
+                      <th className="px-2 py-1 text-left">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.rows.map(({ d, cls, how }) => (
+                      <tr key={d.carIdx} className={cls ? "" : "bg-red-950/40"}>
+                        <td className="px-2 py-0.5">{d.position}</td>
+                        <td className="px-2 py-0.5">{d.carNumber ?? ""}</td>
+                        <td className="px-2 py-0.5">
+                          {d.name}
+                          {cls === null ? (
+                            <span className="text-red-300"> — not matched (left out)</span>
+                          ) : cls !== d.name || how !== "id" ? (
+                            <span className="text-zinc-500"> → {cls} ({how})</span>
+                          ) : null}
+                        </td>
+                        <td className="px-2 py-0.5 text-right">{d.gridPos ?? "–"}</td>
+                        <td className="px-2 py-0.5 text-right">{d.lapsComplete}</td>
+                        <td className="px-2 py-0.5 text-right">{fmtLap(d.bestLapMs)}</td>
+                        <td className="px-2 py-0.5 text-right">{d.incidents}</td>
+                        <td className="px-2 py-0.5">{d.reasonOut}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+            {prep.qualify && (
+              <p className="text-xs text-zinc-500">
+                Qualifying: {prep.qualify.fileName} ({prep.qualify.drivers} drivers)
+              </p>
+            )}
+            {!prep.blocking && (
+              <form action={logAction} className="flex items-center justify-end gap-3">
+                {prep.unmatched > 0 && (
+                  <span className="text-sm text-red-300">
+                    {prep.unmatched} driver{prep.unmatched === 1 ? "" : "s"} not matched
+                  </span>
+                )}
+                <SubmitWithSpinner
+                  label="Import from logs & replace"
+                  pendingLabel="Importing…"
+                  className="rounded bg-sky-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-sky-400"
+                />
+              </form>
+            )}
+            <p className="text-xs text-zinc-500">
+              Not in a log: iRating after the race (the one going in is saved), laps led,
+              country. The eventresult JSON can still be imported later and replaces this.
+            </p>
+          </div>
+        )}
+      </section>
 
       <form
         action={action}

@@ -104,7 +104,7 @@ export class IracingJsonParseError extends Error {
   }
 }
 
-function mapReasonOut(reason: string | undefined): ParsedDriver["finishStatus"] {
+export function mapReasonOut(reason: string | undefined): ParsedDriver["finishStatus"] {
   const r = (reason ?? "").toLowerCase();
   if (!r || r === "running" || r.includes("classified")) return "CLASSIFIED";
   if (r.includes("disqualif")) return "DSQ";

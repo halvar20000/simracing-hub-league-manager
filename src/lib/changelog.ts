@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.86.0",
+    date: "2026-12-19",
+    changes: [
+      "Admin result import: \"Aus Race-Log übernehmen\" - the race result of a round can be built from the Race Logger logs uploaded to it instead of the iRacing eventresult JSON (preview, then import & replace). Solo races only; team events still need the JSON. Checked against 64 imported races: positions, laps, incidents, status and best laps identical.",
+    ],
+  },
+  {
     version: "2.85.0",
     date: "2026-12-19",
     changes: [

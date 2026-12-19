@@ -261,6 +261,38 @@ export async function importIracingJson(
     );
   }
 
+  await runImport(leagueSlug, seasonId, roundId, admin, parsed, text);
+}
+
+/**
+ * "Aus Race-Log übernehmen": the same import, with the result built from the
+ * Race Logger logs attached to the round (see race-log-import.ts). Nothing is
+ * archived as eventresult.json (there is none) - an older archive is unlinked
+ * because it no longer matches the saved result.
+ */
+export async function importFromRaceLogs(
+  leagueSlug: string,
+  seasonId: string,
+  roundId: string
+): Promise<void> {
+  const admin = await requireAdmin();
+  const back = `/admin/leagues/${leagueSlug}/seasons/${seasonId}/rounds/${roundId}/import-json`;
+  const { loadRaceLogImport } = await import("@/lib/race-log-import");
+  const prep = await loadRaceLogImport(roundId, seasonId);
+  if (prep.blocking || !prep.event) {
+    redirect(`${back}?error=${encodeURIComponent(prep.blocking ?? "No result in the race logs")}`);
+  }
+  await runImport(leagueSlug, seasonId, roundId, admin, prep.event as ParsedEvent, null);
+}
+
+async function runImport(
+  leagueSlug: string,
+  seasonId: string,
+  roundId: string,
+  admin: Awaited<ReturnType<typeof requireAdmin>>,
+  parsed: ParsedEvent,
+  text: string | null
+): Promise<void> {
   // Does this league enforce that drivers race the car they registered?
   const carEnforced = CAR_ENFORCED_LEAGUE_SLUGS.has(leagueSlug);
 
@@ -730,7 +762,11 @@ export async function importIracingJson(
   // later — both in admin and, once the round is published, on the public
   // results page. Best-effort: a Blob failure must never fail the import (the
   // results are already saved). Overwrites the previous archive on re-import.
-  if (roundMeta) {
+  if (roundMeta && text === null) {
+    // result from race logs: the old eventresult archive no longer matches
+    if (roundMeta.resultJsonBlobUrl)
+      await prisma.round.update({ where: { id: roundId }, data: { resultJsonBlobUrl: null } });
+  } else if (roundMeta && text !== null) {
     try {
       if (roundMeta.resultJsonBlobUrl) {
         try {
@@ -764,7 +800,7 @@ export async function importIracingJson(
 
   const unmatched = Array.from(unmatchedSet.values());
   redirect(
-    `/admin/leagues/${leagueSlug}/seasons/${seasonId}/rounds/${roundId}/import-json?${buildSummaryQuery(
+    `/admin/leagues/${leagueSlug}/seasons/${seasonId}/rounds/${roundId}/import-json?${text === null ? "source=racelog&" : ""}${buildSummaryQuery(
       totalCreated,
       raceSessions.length,
       unmatched,
