@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.84.0",
+    date: "2026-12-19",
+    changes: [
+      "New page /simhub (menu \"SimHub Plugin\"): download of the CAS Community SimHub plugin for every driver - Race Control messages of the stewards on your dash, overlay or in VR, car ahead / behind with PRO / AM, incidents to the next penalty - with install steps. No login needed.",
+    ],
+  },
+  {
     version: "2.83.0",
     date: "2026-12-19",
     changes: [

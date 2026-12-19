@@ -81,6 +81,7 @@ export default async function Nav() {
           },
         ]
       : []),
+    { href: "/simhub", label: "SimHub Plugin" },
     { href: "/app", label: "App" },
   ];
   const accountLinks: { href: string; label: React.ReactNode }[] = session?.user
