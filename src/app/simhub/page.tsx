@@ -62,7 +62,7 @@ export default function SimHubPluginPage() {
         <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-300">
           <li>Close SimHub completely (also from the system tray next to the clock).</li>
           <li>Unzip the download and double-click <code className="text-zinc-200">Install CAS Plugin.bat</code>. Accept the admin prompt — the plugin goes into the SimHub program folder.</li>
-          <li>Start SimHub. When it asks whether to enable the plugin <strong className="text-zinc-200">CAS Community</strong>, click Yes.</li>
+          <li>Start SimHub. When it asks whether to enable the plugin <strong className="text-zinc-200">CAS Community</strong>, click Yes. Make sure <strong className="text-zinc-200">iRacing</strong> is selected as the game at the top of SimHub — otherwise the overlay says &quot;no iRacing data&quot;.</li>
           <li>
             In <strong className="text-zinc-200">Dash Studio</strong> pick one of the two dashboards:
             <ul className="mt-1 list-disc space-y-1 pl-5">
