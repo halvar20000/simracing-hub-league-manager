@@ -187,8 +187,10 @@ export function addLivePit(
     x.userId === who.userId &&
     x.subsessionId === stop.subsessionId &&
     x.sessionNum === stop.sessionNum &&
-    x.stopCount !== null &&
-    x.stopCount === stop.stopCount;
+    ((x.stopCount !== null && x.stopCount === stop.stopCount) ||
+      // Race Logger and SimHub plugin may both send the same stop with their own count
+      (x.entryLap !== null && x.entryLap === stop.entryLap &&
+        x.tSession !== null && stop.tSession !== null && Math.abs(x.tSession - stop.tSession) < 90));
   s.stops = s.stops.filter((x) => !same(x));
 
   const row: LivePitStop = {

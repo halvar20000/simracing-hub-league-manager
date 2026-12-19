@@ -81,6 +81,17 @@ export default function SimHubPluginPage() {
       </section>
 
       <section className={box}>
+        <h2 className="text-lg font-semibold">3. Optional: share your pit stop data</h2>
+        <p className="text-sm text-zinc-300">
+          iRacing shows your tire wear only to you. Connected to CLS, the plugin sends it after
+          each pit stop (tread left, fresh or used set, fuel) — the stream can then show your
+          stop. In SimHub: <em>CAS Community</em> &rarr; <strong className="text-zinc-200">Connect to CLS</strong>,
+          confirm the code in your browser. Once, nothing to copy. It only sends for your own
+          iRacing account.
+        </p>
+      </section>
+
+      <section className={box}>
         <h2 className="text-lg font-semibold">Good to know</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-300">
           <li>Messages come in hosted league races where the stewards have switched on <em>DRIVER DASH</em> in iCASControl.</li>

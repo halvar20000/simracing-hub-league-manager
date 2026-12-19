@@ -45,6 +45,14 @@ export async function POST(req: NextRequest) {
     where: { id: user.id },
     select: { iracingMemberId: true },
   });
+  // the token proves WHO sends: a stop for someone else's iRacing id is refused
+  if (
+    parsed.stop.custId != null &&
+    extra?.iracingMemberId &&
+    String(parsed.stop.custId) !== extra.iracingMemberId
+  ) {
+    return json({ ok: false, error: "This stop is not for your iRacing ID" }, 403);
+  }
   const added = addLivePit(
     { userId: user.id, driver: displayName(user), iracingMemberId: extra?.iracingMemberId ?? null },
     parsed.stop

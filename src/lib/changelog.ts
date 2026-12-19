@@ -19,6 +19,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.85.0",
+    date: "2026-12-19",
+    changes: [
+      "SimHub plugin: \"Connect to CLS\" - the plugin shows a code, you confirm it on /simhub/pair (signed in), done; no key to copy. Connected, it sends your tire wear after each pit stop (like the Race Logger) for the live stream - only for your own iRacing ID.",
+      "Live pit stops: a stop sent by both the Race Logger and the SimHub plugin is kept once; a stop for another driver's iRacing ID is refused.",
+      "SimHub page: select iRacing as the game in SimHub.",
+    ],
+  },
+  {
     version: "2.84.0",
     date: "2026-12-19",
     changes: [
