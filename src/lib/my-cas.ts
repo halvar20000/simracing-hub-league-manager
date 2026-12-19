@@ -119,7 +119,7 @@ function sortByCombined(a: DriverStanding, b: DriverStanding) {
 }
 
 /** Rank among everyone the ranking page lists as rated (ties share a place). */
-function crOf(engine: Awaited<ReturnType<typeof getCasRatingCached>>["engine"], userId: string, now: Date): MyCr & { _rated: boolean } {
+export function crOf(engine: Awaited<ReturnType<typeof getCasRatingCached>>["engine"], userId: string, now: Date): MyCr & { _rated: boolean } {
   const rated = (id: string) => {
     const r = engine.rate(id, now);
     return {
