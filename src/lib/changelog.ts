@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.89.1",
+    date: "2026-12-21",
+    changes: [
+      "Header: the CAS Rating badge no longer gets squeezed when the menu row is full (the number stuck out of its border into the profile picture).",
+    ],
+  },
+  {
     version: "2.89.0",
     date: "2026-12-21",
     changes: [

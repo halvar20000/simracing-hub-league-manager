@@ -40,9 +40,9 @@ export default async function Nav() {
       <Link
         href="/rating"
         title={crT.badgeTitle}
-        className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#ff6b35] px-2.5 py-0.5 hover:bg-[#ff6b35]/10"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-[1.5px] border-[#ff6b35] px-2.5 py-0.5 hover:bg-[#ff6b35]/10"
       >
-        <img src="/logos/cas-rating-96.png" alt="CR" width={20} height={20} className="h-5 w-5 self-center" />
+        <img src="/logos/cas-rating-96.png" alt="CR" width={20} height={20} className="h-5 w-5 shrink-0 self-center" />
         <b className="text-sm tabular-nums text-white">{fmtCr(myCr, crLang)}</b>
       </Link>
     ) : null;
@@ -154,8 +154,8 @@ export default async function Nav() {
             </NavLink>
           ))}
           <div className="ml-auto" />
-          {crBadge && <div className="ml-3">{crBadge}</div>}
-          <div className="ml-2">
+          {crBadge && <div className="ml-3 shrink-0">{crBadge}</div>}
+          <div className="ml-2 shrink-0">
             {session?.user ? (
               <MobileMenu
                 summary={
