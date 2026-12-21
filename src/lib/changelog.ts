@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.89.0",
+    date: "2026-12-21",
+    changes: [
+      "SimHub plugin page (/simhub) in German and English (DE / EN switch, German by default like the CAS Rating pages), with a step-by-step picture of \"Connect to CLS\" and the plugin's newer features (penalty box, championship and CAS Rating if the race ended now).",
+    ],
+  },
+  {
     version: "2.88.0",
     date: "2026-12-19",
     changes: [
