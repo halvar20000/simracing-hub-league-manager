@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.90.1",
+    date: "2026-12-22",
+    changes: [
+      "Driver of the Day: repair stops after a start crash no longer hide the race's positions. A car that stopped with the field keeps only those stops for the pit-cycle check, so a driver who fell back in a crash and fought through the field gets his recovery (WCT Monza: the whole race had been skipped).",
+    ],
+  },
+  {
     version: "2.90.0",
     date: "2026-12-22",
     changes: [

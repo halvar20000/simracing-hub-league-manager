@@ -114,15 +114,62 @@ export function realStopSpans(
  * `position` in the log is the OVERALL order, so pass every car of the
  * session — a GT3 stopping reshuffles a P217's overall place too.
  *
- * Known limit: a car whose stop count is off the field's rhythm (an early
- * repair stop) shifts its k-th stop against everybody else's and widens the
- * window. That errs towards ignoring positions, never towards inventing a
- * recovery.
+ * Off-rhythm stops (a repair stop on top of the usual count) are dropped
+ * first (dropOffRhythmStops, 22.12.2026); otherwise one early repair would
+ * shift a car's k-th stop against everybody else's and stretch the window
+ * over the whole race.
  */
-export function pitCycleWindows(
+/** A time cluster of stops is "the field stopping" when at least this share
+ *  of the cars that ever stop take part in it (and at least MIN_CARS). */
+export const PIT_CLUSTER_MIN_SHARE = 1 / 3;
+export const PIT_CLUSTER_MIN_CARS = 3;
+
+/**
+ * Drop the OFF-RHYTHM stops before the k-th-stop grouping: a car that stopped
+ * together with the field (a time cluster of >= 1/3 of the stopping cars)
+ * loses its stops outside such clusters - repairs after a start crash, damage
+ * or garage stops late in the race. Without this, WCT
+ * Monza 22.12.2026: 8 cars fast-repaired in lap 1-2, everybody fuelled in lap
+ * 16-18, "stop 1" ran from lap 1 to lap 19 and the whole race was skipped -
+ * Dominik Schmitz (P33 -> P44 -> P20) got 0 recovery. A place lost to a
+ * repair is a place lost (like a penalty); an early STRATEGY stop (same stop
+ * count as everyone) is untouched.
+ */
+export function dropOffRhythmStops(
   stopsByCar: StopSpan[][],
   settleSec: number
+): StopSpan[][] {
+  const counts = stopsByCar.map((s) => s.length).filter((n) => n > 0).sort((a, b) => a - b);
+  if (counts.length === 0) return stopsByCar;
+  const gap = Math.max(60, settleSec);
+  const all = stopsByCar
+    .flatMap((s, car) => s.map((x, i) => ({ car, i, from: x.fromSec })))
+    .sort((a, b) => a.from - b.from);
+  // time clusters of stops: a new cluster after a lap without a stop entry
+  const clusterOf = new Map<string, number>();
+  const cars: Set<number>[] = [];
+  let last = -Infinity;
+  for (const x of all) {
+    if (cars.length === 0 || x.from > last + gap) cars.push(new Set());
+    cars[cars.length - 1].add(x.car);
+    clusterOf.set(`${x.car}:${x.i}`, cars.length - 1);
+    last = x.from;
+  }
+  const need = Math.max(PIT_CLUSTER_MIN_CARS, Math.ceil(counts.length * PIT_CLUSTER_MIN_SHARE));
+  return stopsByCar.map((s, car) => {
+    const big = (i: number) => (cars[clusterOf.get(`${car}:${i}`) ?? -1]?.size ?? 0) >= need;
+    // a car that stopped WITH the field: its other stops (repairs before,
+    // damage / garage stops after) are off its rhythm. A car that never
+    // stopped with the field (early strategy stop) keeps all of its stops.
+    return s.some((_, i) => big(i)) ? s.filter((_, i) => big(i)) : s;
+  });
+}
+
+export function pitCycleWindows(
+  stopsByCarIn: StopSpan[][],
+  settleSec: number
 ): PitCycleWindow[] {
+  const stopsByCar = dropOffRhythmStops(stopsByCarIn, settleSec);
   const maxStops = stopsByCar.reduce((m, s) => Math.max(m, s.length), 0);
   const raw: PitCycleWindow[] = [];
   for (let k = 0; k < maxStops; k += 1) {
