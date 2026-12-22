@@ -31,8 +31,9 @@
 
 import {
   PIT_STOP_MIN_SEC as PIT_MIN,
+  dropOffRhythmStops,
   inPitCycle,
-  pitCycleWindows,
+  pitCycleWindowsOf,
   realStopSpans,
   type PitCycleWindow,
   type StopSpan,
@@ -263,21 +264,40 @@ export function parseDotdLog(text: string): ParsedDotdLog {
     cars.every((a) => a.pits.every((p) => !isRealStop(p) || p.tSec != null));
   const pitAdjust: DotdPitAdjust = !anyStops ? "none" : timed ? "field" : "own-laps";
   const settleSec = medianOf(lapTimes) ?? DEFAULT_SETTLE_SEC;
-  const pitWindows: PitCycleWindow[] =
+  // Off-rhythm stops (repairs after a start crash, late damage stops) are not
+  // strategy: they open no pit-cycle window, and the car's own positions
+  // while it sits in such a stop COUNT (a place lost to a repair is lost -
+  // WCT Monza 22.12.2026, Schmitz P33 -> P44 in the repair stop -> P20).
+  const fieldStops: StopSpan[][] =
     pitAdjust === "field"
-      ? pitCycleWindows(
+      ? dropOffRhythmStops(
           cars.map((a): StopSpan[] => realStopSpans(a.pits)),
           settleSec
         )
       : [];
+  const pitWindows: PitCycleWindow[] =
+    pitAdjust === "field" ? pitCycleWindowsOf(fieldStops, settleSec) : [];
+  const IN_STOP_PAD_SEC = 5;
+  const inOwnStop = (i: number, t: number): boolean =>
+    (fieldStops[i] ?? []).some(
+      (s) => t >= s.fromSec - IN_STOP_PAD_SEC && t <= s.toSec + IN_STOP_PAD_SEC
+    );
+  const hasRealStops = (i: number): boolean => (fieldStops[i] ?? []).length > 0;
 
   const worstOf = (xs: { pos: number }[]): number | null =>
     xs.length === 0 ? null : xs.reduce((m, x) => Math.max(m, x.pos), 0);
 
-  const drivers: DotdLogDriver[] = cars.map((a) => {
+  const drivers: DotdLogDriver[] = cars.map((a, ci) => {
     let kept = a.samples;
     if (pitAdjust === "field") {
-      kept = a.samples.filter((x) => !x.onPit && !inPitCycle(x.t as number, pitWindows));
+      // an on-pit sample is skipped only inside one of the car's kept
+      // (strategy) stops, or when the car has none at all to match it with
+      // (a stop under PIT_MIN / without a time: keep the old rule)
+      kept = a.samples.filter(
+        (x) =>
+          !(x.onPit && (!hasRealStops(ci) ? true : inOwnStop(ci, x.t as number))) &&
+          !inPitCycle(x.t as number, pitWindows)
+      );
     } else if (pitAdjust === "own-laps") {
       const skip = new Set<number>();
       for (const p of a.pits) {

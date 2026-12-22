@@ -166,10 +166,17 @@ export function dropOffRhythmStops(
 }
 
 export function pitCycleWindows(
-  stopsByCarIn: StopSpan[][],
+  stopsByCar: StopSpan[][],
   settleSec: number
 ): PitCycleWindow[] {
-  const stopsByCar = dropOffRhythmStops(stopsByCarIn, settleSec);
+  return pitCycleWindowsOf(dropOffRhythmStops(stopsByCar, settleSec), settleSec);
+}
+
+/** The windows of stops already filtered by dropOffRhythmStops. */
+export function pitCycleWindowsOf(
+  stopsByCar: StopSpan[][],
+  settleSec: number
+): PitCycleWindow[] {
   const maxStops = stopsByCar.reduce((m, s) => Math.max(m, s.length), 0);
   const raw: PitCycleWindow[] = [];
   for (let k = 0; k < maxStops; k += 1) {

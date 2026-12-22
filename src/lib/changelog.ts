@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.90.2",
+    date: "2026-12-22",
+    changes: [
+      "Driver of the Day: places lost while a car sits in a repair stop now count for its recovery too (only strategy stops are skipped).",
+    ],
+  },
+  {
     version: "2.90.1",
     date: "2026-12-22",
     changes: [
