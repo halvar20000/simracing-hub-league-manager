@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { generateRaceLoggerToken } from "@/lib/race-logger";
 import { approvePairing, denyPairing, findByUserCode, normUserCode } from "@/lib/simhub-pair";
+import { touchSimhubUser } from "@/lib/simhub-records";
 
 function back(code: string, result: string): never {
   redirect(`/simhub/pair?code=${encodeURIComponent(code)}&result=${result}`);
@@ -38,6 +39,7 @@ export async function confirmSimhubPairing(formData: FormData): Promise<void> {
   }
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || user.name || "Driver";
   if (!approvePairing(code, { token, iracingId: user.iracingMemberId, name })) back(code, "expired");
+  await touchSimhubUser(me.id, { paired: true });
   back(code, "ok");
 }
 

@@ -9,12 +9,14 @@
  *   POST /api/race-log/live   → JSON {v, session, driver, event}
  *
  * Auth: the same personal logger token (`Authorization: Bearer <token>`).
- * Stored in memory only — see src/lib/live-pit-store.ts.
+ * Kept in memory for the live overlay (src/lib/live-pit-store.ts) and per race
+ * in AppSetting `pitstops:<subsession>` (src/lib/simhub-records.ts).
  */
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { tokenFromRequest, userByRaceLoggerToken, displayName } from "@/lib/race-logger";
 import { addLivePit, parseLivePit } from "@/lib/live-pit-store";
+import { storePitStop, pitSource, pluginVersion, touchSimhubUser } from "@/lib/simhub-records";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -58,5 +60,10 @@ export async function POST(req: NextRequest) {
     parsed.stop
   );
   if (!added.ok) return json({ ok: false, error: added.error }, 429);
+  // kept for good too (race summaries, stream after a redeploy)
+  const ua = req.headers.get("user-agent");
+  await storePitStop(added.row, pitSource(ua));
+  const version = pluginVersion(ua);
+  if (version) await touchSimhubUser(user.id, { version });
   return json({ ok: true, id: added.row.id });
 }

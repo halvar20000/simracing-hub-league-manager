@@ -63,6 +63,9 @@ export default function AdminTabs({
           <Tab href="/admin/cas-rating" active={isActive("/admin/cas-rating")}>
             CAS Rating
           </Tab>
+          <Tab href="/admin/simhub" active={isActive("/admin/simhub")}>
+            SimHub
+          </Tab>
           <Tab
             href="/admin/scoring-systems"
             active={isActive("/admin/scoring-systems")}

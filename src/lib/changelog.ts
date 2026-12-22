@@ -19,6 +19,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.90.0",
+    date: "2026-12-22",
+    changes: [
+      "Admin › SimHub: which drivers connected the CAS SimHub plugin (connected, last seen, plugin version).",
+      "Pit stops with tire readings (Race Logger and SimHub plugin) are now kept per race, not only for the 6 live hours: list per race in Admin › SimHub and as JSON at /api/overlay/pit-stops for race summaries.",
+    ],
+  },
+  {
     version: "2.89.1",
     date: "2026-12-21",
     changes: [

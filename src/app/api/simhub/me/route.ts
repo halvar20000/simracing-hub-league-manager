@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { tokenFromRequest, userByRaceLoggerToken, displayName } from "@/lib/race-logger";
 import { getCasRatingCached } from "@/lib/cas-rating-data";
 import { crOf } from "@/lib/my-cas";
+import { touchSimhubUser, pluginVersion } from "@/lib/simhub-records";
 import {
   round1,
   CR_WINDOW,
@@ -26,6 +27,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const user = await userByRaceLoggerToken(tokenFromRequest(req));
   if (!user) return NextResponse.json({ ok: false, error: "Invalid or unknown token" }, { status: 401 });
+  await touchSimhubUser(user.id, { version: pluginVersion(req.headers.get("user-agent")) });
   const u = await prisma.user.findUnique({ where: { id: user.id }, select: { iracingMemberId: true } });
   let cr = null;
   let crLive = null;
