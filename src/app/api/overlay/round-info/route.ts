@@ -32,6 +32,7 @@ import { penaltiesScoreToTeam } from "@/lib/team-penalty-attribution";
 import { parseBeforeRound } from "@/lib/overlay-before-round";
 import { loadGuestLookup, neutraliseGuestResult } from "@/lib/proam-guest";
 import { streamerOfRound, streamKeysOfRound } from "@/lib/stream-calendar";
+import { effectiveEventFormat } from "@/lib/event-format";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -114,8 +115,15 @@ export async function GET(req: NextRequest) {
       status: true,
       countsForChampionship: true,
       rsvpClosedAt: true,
+      raceLengthMinutes: true,
+      eventFormat: true,
     },
   });
+  // event format ("Fahrplan"): the round's own, else the season's
+  const formatOf = (r: { eventFormat: unknown }) => {
+    const eff = effectiveEventFormat(r.eventFormat, season.eventFormat);
+    return { eventFormat: eff.format, eventFormatSource: eff.source };
+  };
   // Who streams each round (admin stream calendar): "Thomas" / "Andreas" /
   // "Open", null = league not on the calendar or before it started. Lets the
   // streamer's own tools (Twitch schedule, countdown) pick their races.
@@ -358,6 +366,8 @@ export async function GET(req: NextRequest) {
       track: lastMeta.track,
       trackConfig: lastMeta.trackConfig,
       startsAt: lastMeta.startsAt,
+      raceLengthMinutes: lastMeta.raceLengthMinutes,
+      ...formatOf(lastMeta),
       races: [...byRace.entries()].map(([raceNumber, rows]) => {
         const winnerTime = rows.find((x) => x.finishPosition === 1)?.totalTimeMs ?? null;
         const winnerLaps = rows.find((x) => x.finishPosition === 1)?.lapsCompleted ?? null;
@@ -430,6 +440,8 @@ export async function GET(req: NextRequest) {
       track: nextMeta.track,
       trackConfig: nextMeta.trackConfig,
       startsAt: nextMeta.startsAt,
+      raceLengthMinutes: nextMeta.raceLengthMinutes,
+      ...formatOf(nextMeta),
       status: nextMeta.status,
       rsvp: {
         registered: regIds.size,
@@ -485,6 +497,8 @@ export async function GET(req: NextRequest) {
         totalRounds: rounds.length,
         completedRounds: completed.length,
         asOfBeforeRound: beforeRound,
+        racesPerRound: season.scoringSystem?.racesPerRound ?? 1,
+        eventFormat: effectiveEventFormat(null, season.eventFormat).format,
       },
       rounds: rounds.map((r) => ({
         number: r.roundNumber,
@@ -494,6 +508,8 @@ export async function GET(req: NextRequest) {
         track: r.track,
         trackConfig: r.trackConfig,
         streamer: streamers.get(r.id) ?? null,
+        raceLengthMinutes: r.raceLengthMinutes,
+        ...formatOf(r),
       })),
       lastRound,
       nextRound,

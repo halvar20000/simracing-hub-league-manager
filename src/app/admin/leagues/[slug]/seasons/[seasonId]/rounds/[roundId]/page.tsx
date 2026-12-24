@@ -19,6 +19,9 @@ import { isExpiringVodType, twitchVideoUrl } from "@/lib/twitch";
 import { SubmitWithSpinner } from "@/components/SubmitWithSpinner";
 import { formatDateTime } from "@/lib/date";
 import { compareStartNumber } from "@/lib/start-number";
+import { saveRoundEventFormat } from "@/lib/actions/event-format";
+import { EventFormatFields } from "@/components/EventFormatFields";
+import { effectiveEventFormat, normalizeEventFormat, summarizeEventFormat } from "@/lib/event-format";
 
 export default async function AdminRoundResults({
   params,
@@ -37,12 +40,13 @@ export default async function AdminRoundResults({
     ytDetail?: string;
     tw?: string;
     twDetail?: string;
+    format?: string;
   }>;
 }) {
   await requireAdmin();
   const { slug, seasonId, roundId } = await params;
-  const { imported, skipped, cls: clsRaw, published, unpublished, event, eventDetail, yt, ytDetail, tw, twDetail } =
-    await searchParams;
+  const { imported, skipped, cls: clsRaw, published, unpublished, event, eventDetail, yt, ytDetail, tw, twDetail,
+    format: formatMsg } = await searchParams;
   type Cls = "combined" | "pro" | "am" | "team";
   const cls: Cls =
     clsRaw === "pro" ? "pro" :
@@ -370,6 +374,37 @@ export default async function AdminRoundResults({
           </div>
         )
       )}
+
+      <section id="event-format" className="rounded border border-zinc-800 bg-zinc-900/50 p-4">
+        <h2 className="text-sm font-semibold text-zinc-200">🗓️ Event format</h2>
+        <p className="mt-1 text-xs text-zinc-500">
+          {(() => {
+            const eff = effectiveEventFormat(round.eventFormat, round.season.eventFormat);
+            return eff.source === "round"
+              ? `This round overrides the season: ${summarizeEventFormat(eff.format)}`
+              : eff.source === "season"
+                ? `From the season: ${summarizeEventFormat(eff.format)}. Fill in below only if this round differs.`
+                : "Not set (neither here nor on the season edit page).";
+          })()}
+        </p>
+        {formatMsg === "saved" && (
+          <p className="mt-2 rounded border border-green-800 bg-green-950 p-2 text-xs text-green-200">Event format saved.</p>
+        )}
+        <details className="mt-2">
+          <summary className="cursor-pointer text-xs text-orange-400">Override for this round</summary>
+          <form action={saveRoundEventFormat.bind(null, slug, seasonId, roundId)} className="mt-3 space-y-3">
+            <EventFormatFields value={normalizeEventFormat(round.eventFormat)} />
+            <div className="flex items-center gap-4">
+              <button type="submit" className="rounded bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-orange-400">
+                Save for this round
+              </button>
+              <label className="flex items-center gap-2 text-xs text-zinc-400">
+                <input type="checkbox" name="ef_clear" /> back to the season&apos;s format
+              </label>
+            </div>
+          </form>
+        </details>
+      </section>
 
       <section className="rounded border border-zinc-800 bg-zinc-900/50 p-4">
         <h2 className="text-sm font-semibold text-zinc-200">📺 Stream video</h2>

@@ -297,6 +297,11 @@ model Season {
   /// Null = uncapped at the season level; the league-slug shim in
   /// src/lib/team-limit.ts still applies (currently GT3 WCT only).
   teamMaxDrivers    Int?
+
+  /// Event format ("Fahrplan") for every round: session start, practice,
+  /// qualifying (+ split), warm-up, races with their grid rule — see
+  /// src/lib/event-format.ts. Served by /api/overlay/round-info.
+  eventFormat       Json?
 }
 
 model CarClass {
@@ -356,6 +361,8 @@ model Round {
   startsAt              DateTime
   countsForChampionship Boolean     @default(true)
   raceLengthMinutes     Int?
+  /// Overrides Season.eventFormat for this round (null = the season's).
+  eventFormat           Json?
   status                RoundStatus @default(UPCOMING)
   irlmEventId           Int?
 

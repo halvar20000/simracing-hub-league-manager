@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.91.0",
+    date: "2026-12-24",
+    changes: [
+      "Event format per season (and per round if a round differs): session start, practice, qualifying (lone / open, split like AM 15 · PRO 15), warm-up and the races with their grid rule. Set on the season edit page; the stream tools read it from the overlay feed.",
+    ],
+  },
+  {
     version: "2.90.2",
     date: "2026-12-22",
     changes: [

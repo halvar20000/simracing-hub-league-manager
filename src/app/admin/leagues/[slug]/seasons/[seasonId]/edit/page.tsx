@@ -3,14 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { updateSeason } from "@/lib/actions/seasons";
+import { saveSeasonEventFormat } from "@/lib/actions/event-format";
+import { EventFormatFields } from "@/components/EventFormatFields";
+import { normalizeEventFormat, summarizeEventFormat } from "@/lib/event-format";
 
 export default async function EditSeasonPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; seasonId: string }>;
+  searchParams: Promise<{ format?: string }>;
 }) {
   await requireAdmin();
   const { slug, seasonId } = await params;
+  const { format: formatMsg } = await searchParams;
 
   const [season, scoringSystems] = await Promise.all([
     prisma.season.findUnique({
@@ -23,6 +29,8 @@ export default async function EditSeasonPage({
   if (!season || season.league.slug !== slug) notFound();
 
   const update = updateSeason.bind(null, slug, seasonId);
+  const saveFormat = saveSeasonEventFormat.bind(null, slug, seasonId);
+  const eventFormat = normalizeEventFormat(season.eventFormat);
 
   return (
     <div className="space-y-6">
@@ -358,6 +366,28 @@ export default async function EditSeasonPage({
           </Link>
         </div>
       </form>
+
+      <section id="event-format" className="max-w-3xl rounded border border-zinc-800 bg-zinc-900/50 p-4">
+        <h2 className="text-sm font-semibold text-zinc-200">🗓️ Event format (race evening)</h2>
+        <p className="mt-1 text-xs text-zinc-500">
+          Applies to every round of this season; a round can override it on its admin page.
+          The stream tools read it from /api/overlay/round-info. Now: {summarizeEventFormat(eventFormat)}
+        </p>
+        {formatMsg === "saved" && (
+          <p className="mt-2 rounded border border-green-800 bg-green-950 p-2 text-xs text-green-200">Event format saved.</p>
+        )}
+        <form action={saveFormat} className="mt-3 space-y-3">
+          <EventFormatFields value={eventFormat} />
+          <div className="flex items-center gap-4">
+            <button type="submit" className="rounded bg-orange-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-orange-400">
+              Save event format
+            </button>
+            <label className="flex items-center gap-2 text-xs text-zinc-400">
+              <input type="checkbox" name="ef_clear" /> clear
+            </label>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }
