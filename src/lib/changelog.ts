@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.93.1",
+    date: "2026-12-27",
+    changes: ["SimHub page: the race engineer of plugin 0.10.0 gives tips before the corners and the result right after them."],
+  },
+  {
     version: "2.93.0",
     date: "2026-12-27",
     changes: [

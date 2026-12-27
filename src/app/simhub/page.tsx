@@ -75,7 +75,7 @@ const T: Record<CrLang, Dict> = {
           <li><B>CAS Race Control</B> – halbtransparentes Overlay über iRacing (auch für VR mit SimHubs VR-Overlays oder einem Tool wie OpenKneeboard). Damit es mit SimHub von selbst startet: unter Dash Studio → Overlays ein Overlay-Layout mit &quot;Auto start&quot; anlegen.</li>
           <li><B>CAS Race Control Screen</B> – für einen zweiten Bildschirm, ein Tablet oder Dash-Display, mit den letzten Nachrichten.</li>
           <li><B>CAS Pedal Arrow</B> – ein Pfeil als Overlay: grün = Gas, weiß = kein Gas, rot = bremsen, je kräftiger die Farbe, desto mehr. Zuerst nach der Streckenkarte, danach nach deiner schnellsten sauberen Runde. Mit vollem Tank oder bei stärkerem Regen früher bremsen, als er anzeigt.</li>
-          <li><B>Renningenieur</B> – kein Dashboard: Auf der Plugin-Seite einschalten, dann sagt dir eine Stimme nach jeder sauberen Runde, in welchen Kurven du gegenüber deiner Bestzeit Zeit verloren oder gewonnen hast und warum.</li>
+          <li><B>Renningenieur</B> – kein Dashboard: Auf der Plugin-Seite einschalten, dann gibt dir eine Stimme vor den Kurven, in denen du am meisten Zeit verlierst, einen Tipp („Hier 10 Meter später bremsen“) und sagt direkt danach, ob es besser war. Verglichen wird mit deiner Bestzeit. Der Tipp steht auch als Text am Pedal-Pfeil. Im Rennen bleibt er still, außer du schaltest es ein.</li>
         </ul>
       </>,
     ],
@@ -148,7 +148,7 @@ const T: Record<CrLang, Dict> = {
           <li><B>CAS Race Control</B> — semi-transparent overlay over iRacing (also for VR with SimHub&apos;s VR overlays or a tool like OpenKneeboard). To start it with SimHub: Dash Studio → Overlays, create an overlay layout with &quot;Auto start&quot;.</li>
           <li><B>CAS Race Control Screen</B> — for a second screen, tablet or dash display, with the last messages.</li>
           <li><B>CAS Pedal Arrow</B> — one arrow as an overlay: green = throttle, white = no throttle, red = brake, the stronger the colour the more. First from the track map, then from your own fastest clean lap. With a full tank or in heavier rain, brake earlier than it shows.</li>
-          <li><B>Race engineer</B> — not a dashboard: switch it on on the plugin page and a voice tells you after each clean lap in which corners you lost or gained time against your best lap, and why.</li>
+          <li><B>Race engineer</B> — not a dashboard: switch it on on the plugin page and a voice gives you a tip before the corners where you lose most time (“Here brake 10 metres later”) and tells you right after them whether it was better. It compares with your best lap. The tip is also shown at the pedal arrow. In races it stays silent unless you switch it on.</li>
         </ul>
       </>,
     ],
