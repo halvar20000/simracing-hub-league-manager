@@ -2,16 +2,17 @@
  * The connected driver's own reference laps (SimHub plugin, pedal arrow):
  * one per track + car, dry / wet separately. See src/lib/simhub-laps.ts.
  *
- *   GET    /api/simhub/lap?track=&car=&wet=0|1  → { ok, lap | null }
+ *   GET    /api/simhub/lap?track=&car=&wet=0|1  → { ok, lapTime, lap | null, deleted: [lap times], template | null }
+ *          &have=<template id> and &mine=<lap time> leave out the samples the plugin already has
  *   POST   /api/simhub/lap  {track, car, wet, lap} → { ok, stored, lapTime } (the faster lap stays)
  *   DELETE /api/simhub/lap?track=&car=&wet=0|1  → { ok }
  *
  * Auth: the personal token from the pairing (`Authorization: Bearer <token>`);
- * a driver only ever reaches his own laps.
+ * a driver writes only his own laps; the template is a team mate's lap he chose on /simhub/team.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { tokenFromRequest, userByRaceLoggerToken } from "@/lib/race-logger";
-import { MAX_BODY, deleteLap, loadLap, parseLap, parseSlot, storeLap } from "@/lib/simhub-laps";
+import { MAX_BODY, deleteLap, loadRow, loadTemplate, parseLap, parseSlot, storeLap } from "@/lib/simhub-laps";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,7 +31,13 @@ export async function GET(req: NextRequest) {
   if (!user) return bad("Invalid or unknown token", 401);
   const slot = slotOf(req);
   if (!slot) return bad("bad track / car / wet");
-  return json({ ok: true, lap: await loadLap(user.id, slot) });
+  const q = new URL(req.url).searchParams;
+  const have = q.get("have");
+  const mine = Number(q.get("mine") ?? NaN);
+  const [row, template] = await Promise.all([loadRow(user.id, slot), loadTemplate(user.id, slot, have)]);
+  const lapTime = row.lap?.lapTime ?? null;
+  const same = lapTime !== null && Math.abs(lapTime - mine) < 0.0006;
+  return json({ ok: true, lapTime, lap: same ? null : row.lap, deleted: row.deleted, template });
 }
 
 export async function POST(req: NextRequest) {

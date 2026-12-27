@@ -19,6 +19,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.93.0",
+    date: "2026-12-27",
+    changes: [
+      "My laps: your stored SimHub reference laps with conditions and a chart of speed, throttle and brake; delete them there.",
+      "Team laps for the drivers of CAS-Tech Performance and CAS-Tech Endurance: compare your lap with a team mate's and use it as the template for the pedal arrow and the race engineer in the SimHub plugin. Sharing can be switched off under My laps.",
+    ],
+  },
+  {
     version: "2.92.0",
     date: "2026-12-27",
     changes: [

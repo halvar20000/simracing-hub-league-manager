@@ -92,6 +92,7 @@ export default async function Nav() {
         { href: "/registrations", label: "My Registrations" },
         { href: "/reports", label: "My Reports" },
         { href: "/teams/statistics", label: "Team Stats" },
+        { href: "/simhub/laps", label: "My Laps" },
         { href: "/race-logger", label: "Race Logger" },
       ]
     : [];
