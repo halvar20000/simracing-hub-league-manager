@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.92.0",
+    date: "2026-12-27",
+    changes: [
+      "SimHub plugin: the reference laps of the new pedal arrow are kept in your CLS account (one per track and car, dry and wet separately, with setup, fuel and temperature), so every PC you connect uses the same lap.",
+    ],
+  },
+  {
     version: "2.91.0",
     date: "2026-12-24",
     changes: [

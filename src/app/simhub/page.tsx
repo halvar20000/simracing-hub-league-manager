@@ -63,17 +63,18 @@ const T: Record<CrLang, Dict> = {
     ],
     dlTitle: "1. Herunterladen",
     source: "Quellcode",
-    dlNote: "Plugin + zwei Dashboards + Installer. Open Source, aus dem öffentlichen CAS-Overlays-Repository.",
+    dlNote: "Plugin + drei Dashboards + Installer. Open Source, aus dem öffentlichen CAS-Overlays-Repository.",
     instTitle: "2. Installieren",
     inst: [
       <>SimHub ganz schließen (auch unten rechts im Infobereich neben der Uhr).</>,
       <>Den Download entpacken und <C>Install CAS Plugin.bat</C> doppelklicken. Die Admin-Abfrage bestätigen – das Plugin kommt in den SimHub-Programmordner.</>,
       <>SimHub starten. Fragt SimHub, ob das Plugin <B>CAS Community</B> aktiviert werden soll: Ja. Oben in SimHub muss <B>iRacing</B> als Spiel gewählt sein – sonst zeigt das Overlay &quot;no iRacing data&quot;.</>,
       <>
-        In <B>Dash Studio</B> eines der beiden Dashboards wählen:
+        In <B>Dash Studio</B> eines der Dashboards wählen:
         <ul className="mt-1 list-disc space-y-1 pl-5">
           <li><B>CAS Race Control</B> – halbtransparentes Overlay über iRacing (auch für VR mit SimHubs VR-Overlays oder einem Tool wie OpenKneeboard). Damit es mit SimHub von selbst startet: unter Dash Studio → Overlays ein Overlay-Layout mit &quot;Auto start&quot; anlegen.</li>
           <li><B>CAS Race Control Screen</B> – für einen zweiten Bildschirm, ein Tablet oder Dash-Display, mit den letzten Nachrichten.</li>
+          <li><B>CAS Pedal Arrow</B> – ein Pfeil als Overlay: grün = Gas, weiß = kein Gas, rot = bremsen, je kräftiger die Farbe, desto mehr. Zuerst nach der Streckenkarte, danach nach deiner schnellsten sauberen Runde. Mit vollem Tank oder bei stärkerem Regen früher bremsen, als er anzeigt.</li>
         </ul>
       </>,
     ],
@@ -106,6 +107,7 @@ const T: Record<CrLang, Dict> = {
     ),
     knowTitle: "Gut zu wissen",
     know: [
+      <>Mit CLS verbunden wird deine schnellste saubere Runde pro Strecke und Auto (trocken und nass getrennt) für den Pedal-Pfeil in deinem Konto gespeichert, mit Setup-Name, Sprit und Temperatur. Nur du kannst sie laden; abschalten geht auf der Plugin-Seite.</>,
       <>Nachrichten kommen in gehosteten Ligarennen, wenn die Stewards in iCASControl <em>DRIVER DASH</em> eingeschaltet haben.</>,
       <>Private Nachrichten finden dich über deine Startnummer und iRacing-ID – niemand sonst sieht sie auf seinem Dash.</>,
       <>Race-Control-Nachrichten werden nur sechs Stunden aufbewahrt, dann sind sie weg.</>,
@@ -133,17 +135,18 @@ const T: Record<CrLang, Dict> = {
     ],
     dlTitle: "1. Download",
     source: "Source code",
-    dlNote: "Plugin + two dashboards + installer. Open source, from the public CAS overlays repository.",
+    dlNote: "Plugin + three dashboards + installer. Open source, from the public CAS overlays repository.",
     instTitle: "2. Install",
     inst: [
       <>Close SimHub completely (also from the system tray next to the clock).</>,
       <>Unzip the download and double-click <C>Install CAS Plugin.bat</C>. Accept the admin prompt — the plugin goes into the SimHub program folder.</>,
       <>Start SimHub. When it asks whether to enable the plugin <B>CAS Community</B>, click Yes. Make sure <B>iRacing</B> is selected as the game at the top of SimHub — otherwise the overlay says &quot;no iRacing data&quot;.</>,
       <>
-        In <B>Dash Studio</B> pick one of the two dashboards:
+        In <B>Dash Studio</B> pick one of the dashboards:
         <ul className="mt-1 list-disc space-y-1 pl-5">
           <li><B>CAS Race Control</B> — semi-transparent overlay over iRacing (also for VR with SimHub&apos;s VR overlays or a tool like OpenKneeboard). To start it with SimHub: Dash Studio → Overlays, create an overlay layout with &quot;Auto start&quot;.</li>
           <li><B>CAS Race Control Screen</B> — for a second screen, tablet or dash display, with the last messages.</li>
+          <li><B>CAS Pedal Arrow</B> — one arrow as an overlay: green = throttle, white = no throttle, red = brake, the stronger the colour the more. First from the track map, then from your own fastest clean lap. With a full tank or in heavier rain, brake earlier than it shows.</li>
         </ul>
       </>,
     ],
@@ -176,6 +179,7 @@ const T: Record<CrLang, Dict> = {
     ),
     knowTitle: "Good to know",
     know: [
+      <>Connected to CLS, your fastest clean lap per track and car (dry and wet separately) is kept in your account for the pedal arrow, with setup name, fuel and temperature. Only you can load it; switch it off on the plugin page.</>,
       <>Messages come in hosted league races where the stewards have switched on <em>DRIVER DASH</em> in iCASControl.</>,
       <>Private messages find you by your car number and iRacing ID — nobody else sees them on their dash.</>,
       <>Race Control messages are kept for six hours only, then they are gone.</>,
