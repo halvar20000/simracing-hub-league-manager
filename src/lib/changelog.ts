@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.94.0",
+    date: "2026-12-28",
+    changes: ["SimHub page: plugin 0.11.0 brings the overlay CAS Start Zones for the formation lap (zone, distance to the next one, rules, your place and speed)."],
+  },
+  {
     version: "2.93.1",
     date: "2026-12-27",
     changes: ["SimHub page: the race engineer of plugin 0.10.0 gives tips before the corners and the result right after them."],
