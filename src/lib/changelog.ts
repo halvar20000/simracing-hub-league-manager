@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.95.0",
+    date: "2026-12-28",
+    changes: ["Penalty pool: penalty points for start zone offences can be registered directly by race control (iCASControl) at the green flag. They are listed with the reason under Incident Reports & Decisions."],
+  },
+  {
     version: "2.94.0",
     date: "2026-12-28",
     changes: ["SimHub page: plugin 0.11.0 brings the overlay CAS Start Zones for the formation lap (zone, distance to the next one, rules, your place and speed)."],

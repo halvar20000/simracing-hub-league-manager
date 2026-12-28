@@ -106,7 +106,7 @@ export default async function PenaltyPoolAdminPage({
 
   // Manual admin penalties (no incident report) — listed for management.
   const manualPenalties = await prisma.penalty.findMany({
-    where: { source: "ADMIN_MANUAL", round: { seasonId } },
+    where: { source: { in: ["ADMIN_MANUAL", "IRACECONTROL_IMPORT"] }, round: { seasonId } },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -270,7 +270,7 @@ export default async function PenaltyPoolAdminPage({
 
       <details className="rounded border border-zinc-800 bg-zinc-900/40">
         <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-zinc-200 hover:text-white">
-          ➕ Manual penalty (no incident report)
+          ➕ Manual penalty (no incident report) + start zone points from iCASControl
           {manualPenalties.length > 0 && (
             <span className="ml-2 rounded bg-amber-900/40 px-2 py-0.5 text-xs text-amber-200">
               {manualPenalties.length}

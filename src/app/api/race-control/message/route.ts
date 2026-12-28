@@ -11,8 +11,8 @@
  * Read by the drivers' CAS SimHub plugin via GET /api/overlay/race-control.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { tokenFromRequest, userByRaceLoggerToken, displayName } from "@/lib/race-logger";
+import { displayName } from "@/lib/race-logger";
+import { stewardFromRequest } from "@/lib/race-control-auth";
 import { addRcMessages, parseRcBody } from "@/lib/race-control-store";
 
 export const dynamic = "force-dynamic";
@@ -24,24 +24,14 @@ function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status });
 }
 
-async function steward(req: NextRequest) {
-  const user = await userByRaceLoggerToken(tokenFromRequest(req));
-  if (!user) return { error: json({ ok: false, error: "Invalid or unknown token" }, 401) };
-  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } });
-  if (!row || (row.role !== "ADMIN" && row.role !== "STEWARD")) {
-    return { error: json({ ok: false, error: "Only stewards and admins may send race control messages" }, 403) };
-  }
-  return { user };
-}
-
 export async function GET(req: NextRequest) {
-  const r = await steward(req);
+  const r = await stewardFromRequest(req);
   if ("error" in r) return r.error;
   return json({ ok: true, name: displayName(r.user) });
 }
 
 export async function POST(req: NextRequest) {
-  const r = await steward(req);
+  const r = await stewardFromRequest(req);
   if ("error" in r) return r.error;
 
   let body: unknown;

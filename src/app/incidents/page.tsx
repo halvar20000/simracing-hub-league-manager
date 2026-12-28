@@ -133,7 +133,7 @@ export default async function PublicIncidentsList({
   // Direct admin penalties (no incident report) — shown in the same feed
   // with a special marker so the public sees who got points and why.
   const manualPenalties = await prisma.penalty.findMany({
-    where: { source: "ADMIN_MANUAL" },
+    where: { source: { in: ["ADMIN_MANUAL", "IRACECONTROL_IMPORT"] } },
     include: {
       round: { include: { season: { include: { league: true } } } },
       registration: {

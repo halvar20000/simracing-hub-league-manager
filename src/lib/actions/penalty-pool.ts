@@ -160,7 +160,8 @@ export async function addManualPenalty(
 
 /**
  * Delete a manual penalty (mistake correction). Only rows created via
- * addManualPenalty (source ADMIN_MANUAL) can be deleted here — incident
+ * addManualPenalty (ADMIN_MANUAL) or sent by iCASControl for start zone
+ * offences (IRACECONTROL_IMPORT) can be deleted here — incident
  * penalties must be handled through their report/decision.
  */
 export async function deleteManualPenalty(
@@ -173,7 +174,7 @@ export async function deleteManualPenalty(
   await requireSteward();
 
   await prisma.penalty.deleteMany({
-    where: { id: penaltyId, source: "ADMIN_MANUAL" },
+    where: { id: penaltyId, source: { in: ["ADMIN_MANUAL", "IRACECONTROL_IMPORT"] } },
   });
 
   await recomputePenaltyPoolForSeason(seasonId);
