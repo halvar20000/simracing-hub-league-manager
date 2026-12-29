@@ -388,6 +388,10 @@ export default async function PublicSeasonRoster({
   const capInfo = await getSeasonCapInfo(seasonId);
   const waitlist = capInfo.enabled ? await getWaitlist(seasonId) : [];
   const gridRegistrations = registrations.filter((r) => r.waitlistedAt == null);
+  // Retired drivers stay in the table but no longer hold a seat: count them
+  // separately (Andreas, 2026-12-29: "61 drivers" on a full 60-seat grid).
+  const retiredCount = gridRegistrations.filter((r) => r.retiredAt != null).length;
+  const driverCount = gridRegistrations.length - retiredCount;
   // GT3 WCT: only drivers who took part in a classification event may start
   // Round 1 (admin flag eligibleRound1, roster column "Eligible R1"). Shown
   // publicly until R1 is completed — and only once the admins have started
@@ -439,8 +443,15 @@ export default async function PublicSeasonRoster({
           <div>
             <h1 className="text-2xl font-bold">Roster</h1>
             <p className="mt-1 text-sm text-zinc-400">
-              {gridRegistrations.length}{" "}
-              {gridRegistrations.length === 1 ? "driver" : "drivers"}
+              {driverCount} {driverCount === 1 ? "driver" : "drivers"}
+              {retiredCount > 0 && (
+                <span
+                  className="ml-1 text-zinc-500"
+                  title="Left the season: results and points stay, the grid seat is free again"
+                >
+                  · {retiredCount} retired
+                </span>
+              )}
               {pendingCount > 0 && (
                 <span className="ml-1 text-zinc-500">
                   ({pendingCount} pending)

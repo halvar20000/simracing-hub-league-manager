@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.95.1",
+    date: "2026-12-29",
+    changes: ["Roster: retired drivers are no longer included in the number of drivers, they are shown separately."],
+  },
+  {
     version: "2.95.0",
     date: "2026-12-28",
     changes: ["Penalty pool: penalty points for start zone offences can be registered directly by race control (iCASControl) at the green flag. They are listed with the reason under Incident Reports & Decisions."],

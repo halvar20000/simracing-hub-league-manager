@@ -522,6 +522,9 @@ export default async function RosterPage({
   );
 
   // Waiting list (only active when the season has a maxDrivers cap).
+  const retiredCount = registrations.filter(
+    (r) => r.status === "APPROVED" && r.retiredAt != null
+  ).length;
   const capInfo = await getSeasonCapInfo(seasonId);
   const waitlist = capInfo.enabled ? await getWaitlist(seasonId) : [];
   const fmtDateTime = (d: Date) =>
@@ -564,6 +567,14 @@ export default async function RosterPage({
                   title="Confirmed grid drivers vs. the season's maxDrivers cap"
                 >
                   {capInfo.confirmed}/{capInfo.cap} grid
+                </span>
+              )}
+              {retiredCount > 0 && (
+                <span
+                  className="ml-2 rounded bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300"
+                  title="Retired drivers keep their results but do not hold a grid seat"
+                >
+                  {retiredCount} retired (no seat)
                 </span>
               )}
               {capInfo.enabled && capInfo.waitlistCount > 0 && (
