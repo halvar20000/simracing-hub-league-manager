@@ -9,7 +9,8 @@ const COLORS = ["#3987e5", "#d95926"]; // validated on the dark card surface
 const W = 1000, L = 46, R = 12;
 
 /** Speed, pedals and - for two laps - the time difference over the distance. One crosshair for all. */
-export default function LapChart({ laps, length, labels }: { laps: LapSeries[]; length: number; labels: Labels }) {
+/** `from` / `to`: only this part of the lap (metres, may reach over the line). */
+export default function LapChart({ laps, length, labels, from = 0, to = length }: { laps: LapSeries[]; length: number; labels: Labels; from?: number; to?: number }) {
   const [at, setAt] = useState<number | null>(null);
   const n = laps[0].speed.length;
   const x = (i: number) => L + (i / (n - 1)) * (W - L - R);
@@ -29,6 +30,10 @@ export default function LapChart({ laps, length, labels }: { laps: LapSeries[]; 
     const px = ((e.clientX - b.left) / b.width) * W;
     setAt(Math.max(0, Math.min(n - 1, Math.round(((px - L) / (W - L - R)) * (n - 1)))));
   };
+  const metre = (i: number) => {
+    const m = from + (i / (n - 1)) * (to - from);
+    return Math.round(m < 0 ? m + length : m > length ? m - length : m);
+  };
   const step = Math.max(1, Math.round((n - 1) / 40));
   return (
     <div className="space-y-4">
@@ -43,7 +48,7 @@ export default function LapChart({ laps, length, labels }: { laps: LapSeries[]; 
       <div className="min-h-10 text-xs tabular-nums text-zinc-400" aria-live="off">
         {at !== null && (
           <>
-            <b className="text-zinc-200">{Math.round((at / (n - 1)) * length)} m</b>
+            <b className="text-zinc-200">{metre(at)} m</b>
             {laps.map((l, k) => (
               <span key={k} className="ml-4 inline-flex items-center gap-1.5">
                 <i className="inline-block h-0.5 w-3" style={{ background: COLORS[k] }} />
@@ -76,7 +81,7 @@ export default function LapChart({ laps, length, labels }: { laps: LapSeries[]; 
           </figure>
         );
       })}
-      <div className="flex justify-between pl-[4.6%] text-xs text-zinc-500"><span>0</span><span>{labels.distance}</span><span>{Math.round(length)}</span></div>
+      <div className="flex justify-between pl-[4.6%] text-xs text-zinc-500"><span>{metre(0)}</span><span>{labels.distance}</span><span>{metre(n - 1)}</span></div>
       <details className="text-xs text-zinc-400">
         <summary className="cursor-pointer">{labels.table}</summary>
         <div className="mt-2 max-h-80 overflow-auto">
@@ -85,7 +90,7 @@ export default function LapChart({ laps, length, labels }: { laps: LapSeries[]; 
             <tbody>
               {laps[0].speed.map((_, i) => i).filter((i) => i % step === 0).map((i) => (
                 <tr key={i} className="border-t border-zinc-800">
-                  <td className="pr-3">{Math.round((i / (n - 1)) * length)}</td>
+                  <td className="pr-3">{metre(i)}</td>
                   {laps.flatMap((l, k) => [<td key={k + "v"}>{l.speed[i].toFixed(0)}</td>, <td key={k + "p"} className="pr-3">{l.pedal[i]}</td>])}
                   {delta && <td>{delta[i].toFixed(3)}</td>}
                 </tr>

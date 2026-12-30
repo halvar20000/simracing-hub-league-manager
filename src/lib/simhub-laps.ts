@@ -14,6 +14,7 @@
  * Performance / Endurance team in a running season sees the others' laps.
  * The pure parts are tested in scripts/lm_test_simhub_laps.ts.
  */
+import { lapTimes } from "@/lib/brake-zones";
 import { prisma } from "@/lib/prisma";
 import { displayName } from "@/lib/race-logger";
 import { canonicalTeamName } from "@/lib/team-grouping";
@@ -43,6 +44,8 @@ export type SimLap = {
   speed: number[];
   pedal: number[];
   curv: number[];
+  time?: number[]; // s since the line at every cell (plugin 0.14+)
+  brakeTop?: number; // brake pedal 0..1 that is -1 in `pedal` (plugin 0.13+)
   meta: LapMeta | null;
 };
 
@@ -95,7 +98,10 @@ export function parseLap(x: unknown): SimLap | null {
   const pedal = series(o.pedal, n, -1, 1);
   const curv = series(o.curv, n, -10, 10);
   if (!speed || !pedal || !curv) return null;
-  return { v: 1, length, lapTime, speed, pedal, curv, meta: parseMeta(o.meta) };
+  const t = series(o.time, n, 0, lapTime);
+  const time = t && t.every((x, i) => i === 0 || x >= t[i - 1]) ? t : null; // unusable times: the lap is still good
+  const brakeTop = num(o.brakeTop, 0.01, 1);
+  return { v: 1, length, lapTime, speed, pedal, curv, ...(time ? { time } : {}), ...(brakeTop ? { brakeTop } : {}), meta: parseMeta(o.meta) };
 }
 
 export function readLap(value: string | null | undefined): SimLap | null {
@@ -201,7 +207,7 @@ export function parseLapInfo(key: string, value: string): LapInfo | null {
 export async function listLaps(userId: string | null): Promise<LapInfo[]> {
   const prefix = userId ? `${LAP_KEY}${userId}:` : LAP_KEY;
   const rows = await prisma.$queryRaw<{ key: string; value: string }[]>`
-    SELECT "key", ("value"::jsonb - 'speed' - 'pedal' - 'curv')::text AS "value"
+    SELECT "key", ("value"::jsonb - 'speed' - 'pedal' - 'curv' - 'time')::text AS "value"
     FROM "AppSetting" WHERE starts_with("key", ${prefix})`;
   return rows
     .map((r) => parseLapInfo(r.key, r.value))
@@ -299,10 +305,7 @@ export async function loadTemplate(userId: string, s: LapSlot, have: string | nu
 /** Lap resampled for the chart: km/h, pedal %, and seconds since the line. */
 export function lapSeries(lap: SimLap, points = 600): { speed: number[]; pedal: number[]; t: number[] } {
   const n = lap.speed.length;
-  const ds = lap.length / n;
-  const cum = [0];
-  for (const v of lap.speed) cum.push(cum[cum.length - 1] + ds / v);
-  const k = lap.lapTime / cum[n]; // the samples are rounded: end exactly at the lap time
+  const cum = lapTimes(lap);
   const at = (a: number[], x: number) => {
     const i = Math.min(a.length - 2, Math.floor(x));
     return a[i] + (a[i + 1] - a[i]) * (x - i);
@@ -312,7 +315,7 @@ export function lapSeries(lap: SimLap, points = 600): { speed: number[]; pedal: 
     const x = (i / points) * n;
     speed.push(Math.round(at(lap.speed, Math.min(x, n - 1)) * 36) / 10);
     pedal.push(Math.round(at(lap.pedal, Math.min(x, n - 1)) * 100));
-    t.push(Math.round(at(cum, x) * k * 1000) / 1000);
+    t.push(Math.round(at(cum, x) * 1000) / 1000);
   }
   return { speed, pedal, t };
 }

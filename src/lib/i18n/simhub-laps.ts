@@ -18,6 +18,17 @@ const de = {
   shareStop: "Nicht mehr teilen", shareStart: "Mit dem Team teilen",
   filter: "Filtern", all: "alle",
   speed: "Tempo (km/h)", pedal: "Gas (+) / Bremse (−) in %", delta: "Zeit gegenüber {ref} (s) – oben = langsamer", distance: "Meter ab Start/Ziel",
+  zones: "Bremszonen", wholeLap: "Ganze Runde",
+  zonesSolo: "Tipp auf eine Zone in der Karte oder Tabelle, dann siehst du sie darunter groß. Beim Rollen stehst du weder auf der Bremse noch auf dem Gas: Das ist fast immer verschenkte Zeit.",
+  zonesVs: "Tipp auf eine Zone, dann siehst du sie darunter groß. In Klammern steht der Unterschied zu {ref}. Alle Zonen zusammen ergeben den ganzen Abstand der beiden Runden.",
+  zone: "Zone", zTime: "Zeit", zBrake: "Bremspunkt", zEntry: "Tempo davor", zLen: "Bremsweg", zMin: "langsamste Stelle", zCoast: "Rollen", zGas: "wieder Gas",
+  zNo: "bremst hier nicht", zMe: "du bremst hier nicht", zNone: "In dieser Runde gibt es keine Bremszone.", right: "rechts", left: "links",
+  zDelta: "Zeit in dieser Zone gegenüber {ref} (s) – oben = langsamer", start: "Start/Ziel", mapNote: "Form aus deinen Fahrdaten, Norden ist nicht unbedingt oben.",
+  compareWith: "Vergleichen mit", onlyMine: "nur meine Runde", most: "Am meisten Zeit", mostLost: "verlierst du in", mostRoll: "Am längsten rollst du in",
+  why: {
+    brakeEarly: "{x} m früher gebremst", brakeLate: "{x} m später gebremst, dadurch langsam in der Kurve", slowMid: "{x} km/h langsamer in der Kurve", gasLate: "{x} m später am Gas",
+    brakedLater: "{x} m später gebremst", fastMid: "{x} km/h schneller in der Kurve", gasEarly: "{x} m früher am Gas", slowIn: "{x} km/h langsamer angekommen", fastIn: "{x} km/h schneller angekommen",
+  },
   notFound: "Diese Runde gibt es nicht (mehr) oder du darfst sie nicht sehen.", back: "Zurück", table: "Werte als Tabelle",
 };
 type Dict = typeof de;
@@ -39,6 +50,17 @@ const en: Dict = {
   shareStop: "Stop sharing", shareStart: "Share with the team",
   filter: "Filter", all: "all",
   speed: "Speed (km/h)", pedal: "Throttle (+) / brake (−) in %", delta: "Time against {ref} (s) - up = slower", distance: "Metres from start/finish",
+  zones: "Braking zones", wholeLap: "Whole lap",
+  zonesSolo: "Tap a zone on the map or in the table to see it enlarged below. While coasting you are neither on the brake nor on the throttle: that is nearly always time given away.",
+  zonesVs: "Tap a zone to see it enlarged below. The difference to {ref} is in brackets. All zones together add up to the whole gap between the two laps.",
+  zone: "Zone", zTime: "Time", zBrake: "Braking point", zEntry: "Speed before", zLen: "Braking distance", zMin: "Slowest point", zCoast: "Coasting", zGas: "Back on throttle",
+  zNo: "does not brake here", zMe: "you do not brake here", zNone: "This lap has no braking zone.", right: "right", left: "left",
+  zDelta: "Time in this zone against {ref} (s) - up = slower", start: "Start/finish", mapNote: "Shape from your driving data, north is not necessarily up.",
+  compareWith: "Compare with", onlyMine: "my lap only", most: "Most time", mostLost: "is lost in", mostRoll: "You coast longest in",
+  why: {
+    brakeEarly: "braked {x} m earlier", brakeLate: "braked {x} m later, then slow in the corner", slowMid: "{x} km/h slower in the corner", gasLate: "{x} m later on the throttle",
+    brakedLater: "braked {x} m later", fastMid: "{x} km/h faster in the corner", gasEarly: "{x} m earlier on the throttle", slowIn: "arrived {x} km/h slower", fastIn: "arrived {x} km/h faster",
+  },
   notFound: "This lap does not exist (any more) or you may not see it.", back: "Back", table: "Values as a table",
 };
 export const LAP_DICTS: Record<CrLang, Dict> = { de, en };
