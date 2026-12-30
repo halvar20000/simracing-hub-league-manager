@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.97.0",
+    date: "2026-12-30",
+    changes: ["Groundwork for the coming CAS app for iPhone and Android: sign-in with a code, RSVP and notifications."],
+  },
+  {
     version: "2.96.0",
     date: "2026-12-30",
     changes: ["My CAS Rating: races you streamed on the official CAS stream are now listed in the history, with the CR each stream brought."],

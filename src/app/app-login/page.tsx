@@ -17,10 +17,12 @@ const btn = "rounded bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-i
 export default async function AppLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string; done?: string }>;
+  searchParams: Promise<{ code?: string; done?: string; app?: string }>;
 }) {
   const sp = await searchParams;
   const code = normaliseCode(sp.code);
+  /** Set by the native app: keep it through the steps, offer the way back. */
+  const app = sp.app === "1" ? "&app=1" : "";
   const session = await auth();
   const userId = session?.user?.id;
 
@@ -30,6 +32,11 @@ export default async function AppLoginPage({
         <h1 className="font-display text-lg font-bold text-zinc-100">✓ Angemeldet</h1>
         <p>Die App ist jetzt angemeldet. Du kannst dieses Fenster schließen und zur CAS-App zurückkehren.</p>
         <p className="text-zinc-500">The app is signed in now — close this window and go back to the CAS app.</p>
+        {app && (
+          <a href="cascommunity://login" className={`inline-block ${btn}`}>
+            Zurück zur App
+          </a>
+        )}
       </div>
     );
 
@@ -37,7 +44,7 @@ export default async function AppLoginPage({
     return (
       <div className={card}>
         <h1 className="font-display text-lg font-bold text-zinc-100">App-Anmeldung</h1>
-        <p>Gib den Code ein, den dir die CAS-App auf dem iPhone anzeigt.</p>
+        <p>Gib den Code ein, den dir die CAS-App anzeigt.</p>
         {sp.code && <p className="text-red-400">Dieser Code ist ungültig.</p>}
         <form method="get" className="flex gap-2">
           <input
@@ -77,7 +84,7 @@ export default async function AppLoginPage({
         <form
           action={async () => {
             "use server";
-            await signIn("discord", { redirectTo: `/app-login?code=${code}` });
+            await signIn("discord", { redirectTo: `/app-login?code=${code}${app}` });
           }}
         >
           <SubmitWithSpinner label="Mit Discord anmelden" className={btn} />
@@ -97,9 +104,9 @@ export default async function AppLoginPage({
         action={async () => {
           "use server";
           const s = await auth();
-          if (!s?.user?.id) redirect(`/app-login?code=${code}`);
+          if (!s?.user?.id) redirect(`/app-login?code=${code}${app}`);
           const ok = await confirmAppLogin(code, s.user.id);
-          redirect(ok ? "/app-login?done=1" : `/app-login?code=${code}`);
+          redirect(ok ? `/app-login?done=1${app}` : `/app-login?code=${code}${app}`);
         }}
       >
         <SubmitWithSpinner label="Ja, App anmelden" className={btn} />

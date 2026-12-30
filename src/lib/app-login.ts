@@ -78,7 +78,8 @@ export async function confirmAppLogin(code: string, userId: string): Promise<boo
  */
 export async function claimAppLogin(
   code: string,
-  secret: string
+  secret: string,
+  days = SESSION_DAYS
 ): Promise<{ state: "pending" } | { state: "invalid" } | { state: "ok"; token: string; expires: Date }> {
   const r = await read(code);
   if (!r) return { state: "invalid" };
@@ -89,7 +90,7 @@ export async function claimAppLogin(
   const del = await prisma.appSetting.deleteMany({ where: { key: PREFIX + code } });
   if (del.count === 0) return { state: "invalid" }; // claimed by a parallel poll
   const token = randomBytes(32).toString("hex");
-  const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+  const expires = new Date(Date.now() + days * 86_400_000);
   await prisma.session.create({ data: { sessionToken: token, userId: r.userId, expires } });
   return { state: "ok", token, expires };
 }

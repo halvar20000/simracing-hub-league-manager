@@ -86,25 +86,58 @@ export async function getVapidKeys(): Promise<{
   return cachedKeys!;
 }
 
+/** Phones with the native CAS app are kept as `expo:<Expo push token>`. */
+const EXPO = "expo:";
+export function expoEndpoint(token: unknown): string | null {
+  return typeof token === "string" && /^Expo(nent)?PushToken\[[\w-]{10,100}\]$/.test(token) ? EXPO + token : null;
+}
+
+/** Send via Expo's push service; throws like web-push (410 = device gone). */
+async function sendExpo(token: string, body: string): Promise<void> {
+  const p = JSON.parse(body) as PushPayload;
+  const res = await fetch("https://exp.host/--/api/v2/push/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      to: token,
+      title: p.title,
+      body: p.body,
+      data: { url: p.url },
+      sound: "default",
+      channelId: "default",
+      ttl: 6 * 3600,
+      ...(p.tag ? { collapseId: p.tag } : {}),
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw Object.assign(new Error(`Expo push ${res.status}`), { statusCode: 500 });
+  const ticket = ((await res.json()) as { data?: { status?: string; message?: string; details?: { error?: string } } }).data;
+  if (ticket?.status !== "ok") {
+    const gone = ticket?.details?.error === "DeviceNotRegistered";
+    throw Object.assign(new Error(ticket?.message ?? "Expo push failed"), { statusCode: gone ? 410 : 500 });
+  }
+}
+
 type Sub = { id: string; endpoint: string; p256dh: string; auth: string };
+
+async function sendWeb(sub: Sub, body: string): Promise<void> {
+  const keys = await getVapidKeys();
+  await webpush.sendNotification(
+    { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+    body,
+    {
+      vapidDetails: { subject: SUBJECT, publicKey: keys.publicKey, privateKey: keys.privateKey },
+      TTL: 6 * 3600,
+      timeout: 10_000,
+    }
+  );
+}
 
 /** Send one payload to one subscription; prunes it when the browser dropped it. */
 async function sendOne(sub: Sub, body: string): Promise<boolean> {
-  const keys = await getVapidKeys();
   try {
-    await webpush.sendNotification(
-      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      body,
-      {
-        vapidDetails: {
-          subject: SUBJECT,
-          publicKey: keys.publicKey,
-          privateKey: keys.privateKey,
-        },
-        TTL: 6 * 3600,
-        timeout: 10_000,
-      }
-    );
+    if (sub.endpoint.startsWith(EXPO)) await sendExpo(sub.endpoint.slice(EXPO.length), body);
+    else await sendWeb(sub, body);
     await prisma.pushSubscription.update({
       where: { id: sub.id },
       data: { lastSuccessAt: new Date(), failCount: 0 },
