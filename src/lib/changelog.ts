@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.96.0",
+    date: "2026-12-30",
+    changes: ["My CAS Rating: races you streamed on the official CAS stream are now listed in the history, with the CR each stream brought."],
+  },
+  {
     version: "2.95.1",
     date: "2026-12-29",
     changes: ["Roster: retired drivers are no longer included in the number of drivers, they are shown separately."],

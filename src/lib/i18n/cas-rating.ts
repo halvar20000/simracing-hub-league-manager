@@ -48,7 +48,8 @@ const en = {
   attRule:
     "Every race you drive counts, in any league (Fun League, Special Events like the Advents Cup and fill-in drives too), and each one adds a little less than the one before: 50 % at the start, 78 % after 10, 90 % after 20, 98 % after 40. A race you miss changes nothing — with or without declining.",
   history: "History",
-  historyIntro: (w: number) => `Every race that counted for your rating. Greyed out: older than your last ${w}.`,
+  historyIntro: (w: number) => `Every race that counted for your rating. Greyed out: older than your last ${w}. Races you streamed on the official CAS stream count for attendance only.`,
+  streamed: (races: number) => `streamed on the official CAS stream${races > 1 ? ` (${races} races)` : ""}`,
   noCountedRaceShort: "No counted race yet.",
   olderDeductions: (n: number) => `Older deductions no longer counted: ${n}.`,
   onlyPublished: "Only results published in CLS count. Leagues that count:",
@@ -117,7 +118,8 @@ const de: CrDict = {
   attRule:
     "Jedes Rennen, das du fährst, zählt – in jeder Liga (auch Fun League, Special Events wie der Advents Cup und als Ersatzfahrer) –, und jedes bringt etwas weniger als das vorige: 50 % am Start, 78 % nach 10, 90 % nach 20, 98 % nach 40 Rennen. Ein verpasstes Rennen ändert nichts, egal ob mit oder ohne Abmeldung.",
   history: "Historie",
-  historyIntro: (w) => `Jedes Rennen, das für dein Rating gezählt hat. Ausgegraut: älter als deine letzten ${w}.`,
+  historyIntro: (w) => `Jedes Rennen, das für dein Rating gezählt hat. Ausgegraut: älter als deine letzten ${w}. Rennen, die du im offiziellen CAS-Stream übertragen hast, zählen nur für die Teilnahme.`,
+  streamed: (races) => `im offiziellen CAS-Stream übertragen${races > 1 ? ` (${races} Rennen)` : ""}`,
   noCountedRaceShort: "Noch kein gewertetes Rennen.",
   olderDeductions: (n) => `Ältere Abzüge, die nicht mehr zählen: ${n}.`,
   onlyPublished: "Es zählen nur im CLS veröffentlichte Ergebnisse. Gewertete Ligen:",

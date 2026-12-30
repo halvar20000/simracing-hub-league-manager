@@ -88,6 +88,14 @@ export type CrRegistration = {
 
 export type CrStream = { userId: string; raceKey: string };
 
+/** A round streamed on the official CAS stream without driving it. */
+export type CrStreamEntry = {
+  race: CrRace; // first streamed race of the round
+  races: number; // streamed races in the round (two-race rounds: 2)
+  /** CR this stream added at that moment (attendance only). */
+  gain: number;
+};
+
 export type CrInput = {
   races: CrRace[];
   results: CrResult[];
@@ -270,10 +278,32 @@ export function buildCasRating(input: CrInput) {
     return entriesOf(userId, asOf);
   }
 
+  /** Every streamed round of the driver with the CR it brought, newest first.
+   *  Same rule as rate(): a race that was also driven is no stream entry. */
+  function streamsOf(userId: string, asOf: Date = new Date()): CrStreamEntry[] {
+    const driven = new Set(entriesOf(userId, asOf).map((e) => e.race.key));
+    const keys = new Set((streamsByUser.get(userId) ?? []).map((s) => s.raceKey));
+    const attended = [...new Set([...driven, ...keys])]
+      .map((k) => raceByKey.get(k))
+      .filter((r): r is CrRace => !!r && r.at <= asOf)
+      .sort((a, b) => a.at.getTime() - b.at.getTime() || a.raceNumber - b.raceNumber);
+    const byRound = new Map<string, CrStreamEntry>();
+    attended.forEach((race, i) => {
+      if (driven.has(race.key)) return;
+      const gain = CR_W_ATTENDANCE * (attendanceFor(i + 1) - attendanceFor(i));
+      const e = byRound.get(race.roundId);
+      if (e) {
+        e.races += 1;
+        e.gain += gain;
+      } else byRound.set(race.roundId, { race, races: 1, gain });
+    });
+    return [...byRound.values()].sort((a, b) => b.race.at.getTime() - a.race.at.getTime());
+  }
+
   /** Deductions outside a race entry ever, newest first. */
   function adjustmentsOf(userId: string, asOf: Date = new Date()): CrAdjustment[] {
     return (adjByUser.get(userId) ?? []).filter((a) => a.at <= asOf).sort(byAtDesc);
   }
 
-  return { rate, history, deltaSinceLastRace, racesOf, adjustmentsOf, userIds, races };
+  return { rate, history, deltaSinceLastRace, racesOf, streamsOf, adjustmentsOf, userIds, races };
 }

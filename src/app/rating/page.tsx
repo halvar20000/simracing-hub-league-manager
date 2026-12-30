@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { auth, signIn } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getCasRatingCached } from "@/lib/cas-rating-data";
-import { CR_WINDOW, type CrRaceEntry } from "@/lib/cas-rating";
+import { CR_WINDOW, type CrRaceEntry, type CrStreamEntry } from "@/lib/cas-rating";
 import { CasRatingCard, CasRatingChart, fmtCr } from "@/components/CasRatingCard";
 import CrLangSwitch from "@/components/CrLangSwitch";
 import { SubmitWithSpinner } from "@/components/SubmitWithSpinner";
@@ -58,6 +58,25 @@ function RaceRows({
         </tr>
       ))}
     </>
+  );
+}
+
+function StreamRow({ s, t, lang }: { s: CrStreamEntry; t: CrDict; lang: CrLang }) {
+  const gain = s.gain.toLocaleString(lang === "de" ? "de-DE" : "en-GB", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return (
+    <tr className="hover:bg-zinc-900/60">
+      <td className={td}>{fmtDate(s.race.at)}</td>
+      <td className={td}>
+        {s.race.leagueName} · R{s.race.roundNumber}
+      </td>
+      <td className={`${td} text-cyan-400`} colSpan={5}>
+        🎥 {t.streamed(s.races)}
+      </td>
+      <td className={`${td} ${num} whitespace-nowrap font-bold text-cyan-400`}>+{gain} CR</td>
+    </tr>
   );
 }
 
@@ -135,6 +154,11 @@ export default async function MyCasRatingPage({
   const delta = engine.deltaSinceLastRace(userId, now);
   const history = engine.history(userId, now);
   const all = engine.racesOf(userId, now);
+  // Races driven and races streamed in one list, newest first.
+  const historyRows = [
+    ...all.map((e) => ({ at: e.race.at, race: e, stream: null })),
+    ...engine.streamsOf(userId, now).map((s) => ({ at: s.race.at, race: null, stream: s })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
   const adjustments = engine.adjustmentsOf(userId, now);
   const windowKeys = new Set(r.windowRaces.map((e) => e.race.key));
   const countedLeagues = (
@@ -232,14 +256,20 @@ export default async function MyCasRatingPage({
       <section>
         <h2 className="mb-1 font-semibold text-zinc-100">{t.history}</h2>
         <p className="mb-2 text-xs text-zinc-500">{t.historyIntro(CR_WINDOW)}</p>
-        {all.length === 0 ? (
+        {historyRows.length === 0 ? (
           <p className="text-zinc-500">{t.noCountedRaceShort}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <RaceHead t={t} />
               <tbody>
-                <RaceRows rows={all} windowKeys={windowKeys} t={t} lang={lang} />
+                {historyRows.map((h) =>
+                  h.stream ? (
+                    <StreamRow key={`stream:${h.stream.race.roundId}`} s={h.stream} t={t} lang={lang} />
+                  ) : (
+                    <RaceRows key={h.race.race.key} rows={[h.race]} windowKeys={windowKeys} t={t} lang={lang} />
+                  )
+                )}
               </tbody>
             </table>
           </div>
