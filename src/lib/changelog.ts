@@ -19,6 +19,11 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2.98.1",
+    date: "2026-12-31",
+    changes: ["Circuit Paul Ricard (all ten layouts) can be picked in the stint planner and when a round is created."],
+  },
+  {
     version: "2.98.0",
     date: "2026-12-30",
     changes: ["SimHub laps: every lap now shows its braking zones on a track map, with braking point, slowest point, coasting and throttle point. Compared with a team mate you see in which zone you lose time and why."],

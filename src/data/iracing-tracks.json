@@ -475,5 +475,15 @@
   {"iracingTrackId":596,"trackName":"Road America","configName":"Full Course","category":"road"},
   {"iracingTrackId":597,"trackName":"Road America","configName":"Bend","category":"road"},
   {"iracingTrackId":598,"trackName":"Road America","configName":"Short East","category":"road"},
-  {"iracingTrackId":599,"trackName":"Road America","configName":"Short West","category":"road"}
+  {"iracingTrackId":599,"trackName":"Road America","configName":"Short West","category":"road"},
+  {"iracingTrackId":606,"trackName":"Circuit Paul Ricard","configName":"Grand Prix","category":"road"},
+  {"iracingTrackId":607,"trackName":"Circuit Paul Ricard","configName":"Grand Prix - No Chicane","category":"road"},
+  {"iracingTrackId":608,"trackName":"Circuit Paul Ricard","configName":"Grand Prix - Short","category":"road"},
+  {"iracingTrackId":609,"trackName":"Circuit Paul Ricard","configName":"High Speed","category":"road"},
+  {"iracingTrackId":610,"trackName":"Circuit Paul Ricard","configName":"Moto","category":"road"},
+  {"iracingTrackId":611,"trackName":"Circuit Paul Ricard","configName":"East","category":"road"},
+  {"iracingTrackId":612,"trackName":"Circuit Paul Ricard","configName":"East - Full Chicane","category":"road"},
+  {"iracingTrackId":613,"trackName":"Circuit Paul Ricard","configName":"East - No Chicane","category":"road"},
+  {"iracingTrackId":614,"trackName":"Circuit Paul Ricard","configName":"West","category":"road"},
+  {"iracingTrackId":615,"trackName":"Circuit Paul Ricard","configName":"West Short","category":"road"}
 ]
